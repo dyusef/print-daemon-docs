@@ -1,0 +1,31 @@
+{
+  "format": "pft",
+  "version": "1.0.0",
+  "metadata": { "name": "Receipt 80 mm", "description": "Thermal receipt, the paper length follows the items" },
+  "document": { "width": 80000, "height": 78000, "unit": "um", "auto_height": true },
+  "pages": [
+    {
+      "id": "page-1",
+      "elements": [
+        { "id": "shop", "type": "text", "x": 4000, "y": 4000, "width": 72000, "height": 7000,
+          "value": "{{shop.name | upper}}", "align": "center", "font": { "family": "Arial", "size": 14, "bold": true } },
+        { "id": "address", "type": "text", "x": 4000, "y": 11500, "width": 72000, "height": 8000,
+          "value": "{{shop.address}}", "align": "center", "font": { "family": "Arial", "size": 8 } },
+        { "id": "line-1", "type": "line", "x": 4000, "y": 21000, "width": 72000, "height": 0, "stroke": { "width": 250, "style": "dashed" } },
+        { "id": "items", "type": "table", "x": 4000, "y": 22000, "width": 72000, "height": 6000,
+          "rows": "items", "row_height": 5000, "cell_padding": 0, "font": { "family": "Arial", "size": 9 },
+          "columns": [
+            { "width": 38000, "value": "{{name}}" },
+            { "width": 10000, "value": "{{qty}}x", "align": "right" },
+            { "width": 24000, "value": "{{total | number:id}}", "align": "right" }
+          ] },
+        { "id": "line-2", "type": "line", "x": 4000, "y": 29000, "width": 72000, "height": 0, "stroke": { "width": 250, "style": "dashed" } },
+        { "id": "total", "type": "text", "x": 4000, "y": 31000, "width": 72000, "height": 7000,
+          "value": "TOTAL  Rp {{total | number:id}}", "align": "right", "font": { "family": "Arial", "size": 12, "bold": true } },
+        { "id": "qr", "type": "qr_code", "x": 27000, "y": 41000, "width": 26000, "height": 26000, "value": "{{number}}" },
+        { "id": "thanks", "type": "text", "x": 4000, "y": 69000, "width": 72000, "height": 5000,
+          "value": "Terima kasih", "align": "center", "font": { "family": "Arial", "size": 9 } }
+      ]
+    }
+  ]
+}

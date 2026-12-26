@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designer - Print Engine</title>
+<meta name="description" content="Create templates visually and fill them with sample data.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-index.en.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="en">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Search the documentation" aria-label="Search the documentation" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="../designer-guide.html" lang="id" hreflang="id" data-language="id">Bahasa Indonesia</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Contents</summary><nav aria-label="Documentation"><ul><li><a href="integration-guide.html">Integration</a></li>
+<li><a href="designer-guide.html" aria-current="page">Designer</a><ul><li><a href="#the-screen">The screen</a></li><li><a href="#your-first-template">Your first template</a></li><li><a href="#elements">Elements</a></li><li><a href="#selecting-moving-and-resizing">Selecting, moving, and resizing</a></li><li><a href="#groups-and-layers">Groups and layers</a></li><li><a href="#using-data">Using data</a></li><li><a href="#tables">Tables</a></li><li><a href="#pages-and-paper">Pages and paper</a></li><li><a href="#printing-from-the-designer">Printing from the designer</a></li><li><a href="#saving-for-your-application">Saving for your application</a></li><li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li><li><a href="#not-yet-available-in-the-designer">Not yet available in the designer</a></li></ul></li>
+<li><a href="template-format.html">Template format</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="files.html">Example files</a></li>
+<li><a href="download.html">Download</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Designer guide (Print Studio)</h1>
+<p>For people who create or change templates. You do not need to know how to program.</p>
+<p>Open the designer by running <code>print-designer.exe</code>. If something goes wrong, see <a href="troubleshooting.html">troubleshooting</a>.</p>
+<h2 id="the-screen">The screen <a class="anchor" href="#the-screen" aria-label="Link to The screen">#</a></h2>
+<p><a class="shot" href="../images/designer-design.png"><img src="../images/designer-design.png" alt="Design view" loading="lazy"></a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Top</td>
+<td>Files, undo/redo, the <strong>Design</strong> / <strong>Preview</strong> views, snap, zoom</td>
+</tr>
+<tr>
+<td>Left</td>
+<td>Elements you can add</td>
+</tr>
+<tr>
+<td>Centre</td>
+<td>The paper, with rulers in mm</td>
+</tr>
+<tr>
+<td>Right</td>
+<td>Properties of the selected element (or <strong>Page setup</strong> when nothing is selected), <strong>Layers</strong>, <strong>Data fields</strong>, <strong>Sample data</strong></td>
+</tr>
+<tr>
+<td>Bottom</td>
+<td>Errors and warnings, page number, <strong>Add page</strong>, <strong>Remove page</strong></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Design</strong> is for editing. Tables appear without rows, and barcodes filled from data appear as empty boxes. That is normal.</li>
+<li><strong>Preview</strong> shows the result with sample data, including extra pages. Elements cannot be edited here.</li>
+</ul>
+<p><a class="shot" href="../images/designer-preview.png"><img src="../images/designer-preview.png" alt="Preview view" loading="lazy"></a></p>
+<h2 id="your-first-template">Your first template <a class="anchor" href="#your-first-template" aria-label="Link to Your first template">#</a></h2>
+<ol>
+<li>Choose a size under <strong>New…</strong>: A4, A5, Letter, Receipt 80 mm, Receipt 76 mm, Receipt 58 mm, or Label 100 x 50 mm.</li>
+<li>Paste sample data from your application into <strong>Sample data</strong>. The format is JSON.</li>
+<li>Click a name under <strong>Data fields</strong>. A new text with that data appears on the paper.</li>
+<li>Drag the text into place, then set its font and size in the right panel.</li>
+<li>Click a list marked <code>[ ]</code>, such as <code>items [ ]</code>, to create a table.</li>
+<li>Open <strong>Preview</strong> to check the result.</li>
+<li>Press <strong>Save</strong>.</li>
+</ol>
+<p><strong>Sample data</strong> is not saved in the template. Keep a copy of it yourself if you want to use it again.</p>
+<h2 id="elements">Elements <a class="anchor" href="#elements" aria-label="Link to Elements">#</a></h2>
+<p>Drag an element from the left onto the paper, or click it to place it in the top left corner of the margins.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Text</strong></td>
+<td>Fixed text, data, or a mix, such as <code>To: {{customer.name}}</code></td>
+</tr>
+<tr>
+<td><strong>Rectangle</strong></td>
+<td>A box with an outline (<strong>Border</strong>), a fill colour (<strong>Fill</strong>), and rounded corners</td>
+</tr>
+<tr>
+<td><strong>Line</strong></td>
+<td>A straight line: <strong>Solid</strong>, <strong>Dashed</strong>, or <strong>Dotted</strong></td>
+</tr>
+<tr>
+<td><strong>Table</strong></td>
+<td>A list whose number of rows follows the data</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>A logo or picture, at most 20 MB. It is stored inside the template</td>
+</tr>
+<tr>
+<td><strong>Barcode</strong></td>
+<td>Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF</td>
+</tr>
+<tr>
+<td><strong>QR code</strong></td>
+<td>A QR code. Higher <strong>Error correction</strong> survives more damage but makes the code denser</td>
+</tr>
+</tbody></table></div>
+<p>Text that does not fit its box is cut off. Enlarge the box if part of the text is missing.</p>
+<h2 id="selecting-moving-and-resizing">Selecting, moving, and resizing <a class="anchor" href="#selecting-moving-and-resizing" aria-label="Link to Selecting, moving, and resizing">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Select one</td>
+<td>Click</td>
+</tr>
+<tr>
+<td>Add to or remove from the selection</td>
+<td>Ctrl + click or Shift + click</td>
+</tr>
+<tr>
+<td>Select several</td>
+<td>Drag a box from an empty area</td>
+</tr>
+<tr>
+<td>Select all</td>
+<td>Ctrl+A</td>
+</tr>
+<tr>
+<td>Move</td>
+<td>Drag, or arrow keys (1 mm)</td>
+</tr>
+<tr>
+<td>Move further / more finely</td>
+<td>Shift + arrow (10 mm) / Alt + arrow (0.1 mm)</td>
+</tr>
+<tr>
+<td>Resize</td>
+<td>Drag the small squares on the edge of the element</td>
+</tr>
+<tr>
+<td>Cancel a drag</td>
+<td>Esc</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Delete</td>
+</tr>
+</tbody></table></div>
+<p>Type exact positions into <strong>X</strong>, <strong>Y</strong>, <strong>Width</strong>, and <strong>Height</strong>.</p>
+<p><strong>Snap</strong> aligns positions to a grid of 1, 2, 5, or 10 mm. Hold Alt while dragging to ignore it.</p>
+<h2 id="groups-and-layers">Groups and layers <a class="anchor" href="#groups-and-layers" aria-label="Link to Groups and layers">#</a></h2>
+<ul>
+<li><strong>Groups:</strong> select several elements, then press Ctrl+G. Clicking one of them selects them all. Double-click to edit a single member. Ctrl+Shift+G ungroups them.</li>
+<li><strong>Layers:</strong> the element at the top of the list is drawn in front. The arrow buttons in the panel change the order.</li>
+<li><strong>Name in the layer list</strong> gives an element a name, so that it is easy to find.</li>
+</ul>
+<h2 id="using-data">Using data <a class="anchor" href="#using-data" aria-label="Link to Using data">#</a></h2>
+<p>Write the name of a field between <code>{{</code> and <code>}}</code>. Use dots for nested data, such as <code>{{customer.name}}</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Write</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{{invoice.number}}</code></td>
+<td><code>INV-001</code></td>
+</tr>
+<tr>
+<td><code>Rp {{invoice.total | number:id}}</code></td>
+<td><code>Rp 150.000</code></td>
+</tr>
+<tr>
+<td><code>{{price | number:en:2}}</code></td>
+<td><code>10,000.00</code></td>
+</tr>
+<tr>
+<td><code>{{customer.name | upper}}</code></td>
+<td><code>JOHN DOE</code></td>
+</tr>
+<tr>
+<td><code>{{note | default:-}}</code></td>
+<td><code>-</code> when <code>note</code> is missing</td>
+</tr>
+<tr>
+<td><code>Page {{$page}} of {{$pages}}</code></td>
+<td><code>Page 1 of 3</code></td>
+</tr>
+</tbody></table></div>
+<p>When printing, every field that is used must be present. Use <code>default</code> for fields that may be missing.</p>
+<h2 id="tables">Tables <a class="anchor" href="#tables" aria-label="Link to Tables">#</a></h2>
+<ul>
+<li><strong>Rows from list</strong> is the name of the list, such as <code>items</code>.</li>
+<li>Columns use the names inside a row: write <code>{{name}}</code>, not <code>{{items.name}}</code>.</li>
+<li><code>{{$index}}</code> numbers the rows, starting at 1.</li>
+<li>The columns together must not be wider than the table. The numbers are shown next to <strong>Columns</strong>.</li>
+<li>A cell holds a single line. Text that is too long is cut off.</li>
+</ul>
+<p><strong>Long tables:</strong> the height of the table box is the space per page. Rows that do not fit move to a new page, where the other elements are repeated. Set <strong>Show on</strong> for those elements:</p>
+<ul>
+<li><strong>First page</strong> for a letterhead.</li>
+<li><strong>Last page</strong> for totals and signatures.</li>
+</ul>
+<h2 id="pages-and-paper">Pages and paper <a class="anchor" href="#pages-and-paper" aria-label="Link to Pages and paper">#</a></h2>
+<p>Click an empty area to open <strong>Page setup</strong>.</p>
+<ul>
+<li>Size, orientation, and margins apply to all pages of a template.</li>
+<li><strong>Margins</strong> are only guides. Elements outside them are still printed.</li>
+<li><strong>Add page</strong> adds a page with its own layout. All pages use the same data.</li>
+<li><strong>Paper length follows the content (receipt)</strong> makes the paper as long as its contents. Only for templates with one page.</li>
+</ul>
+<p>If each page comes from a different template, make separate templates. Your application can <a href="integration-guide.html#several-templates-in-one-job">print them as one job</a>.</p>
+<h2 id="printing-from-the-designer">Printing from the designer <a class="anchor" href="#printing-from-the-designer" aria-label="Link to Printing from the designer">#</a></h2>
+<ol>
+<li>Click <strong>Print</strong> or press Ctrl+P.</li>
+<li>Choose the printer and the number of <strong>Copies</strong>.</li>
+<li>Click <strong>Print</strong>. PDF printers first ask where to save the file.</li>
+</ol>
+<p>This prints the current template with the sample data, including changes you have not saved. For a new template, print a single sheet first, measure it with a ruler, and scan its barcodes.</p>
+<h2 id="saving-for-your-application">Saving for your application <a class="anchor" href="#saving-for-your-application" aria-label="Link to Saving for your application">#</a></h2>
+<ul>
+<li><strong>Desktop applications</strong> can open a <code>.pft</code> file from any folder.</li>
+<li><strong>Without files:</strong> an application can send the contents of the template with the data, see the <a href="integration-guide.html#templates-without-files">integration guide</a>.</li>
+<li><strong>Browser applications</strong> that use template names read them from the folder <code>%LOCALAPPDATA%\print-engine\templates</code>. A file named <code>invoice.pft</code> there is called <code>invoice</code>.</li>
+</ul>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts <a class="anchor" href="#keyboard-shortcuts" aria-label="Link to Keyboard shortcuts">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ctrl+N</td>
+<td>New A4 template</td>
+</tr>
+<tr>
+<td>Ctrl+O, Ctrl+S, Ctrl+Shift+S</td>
+<td>Open, Save, Save as</td>
+</tr>
+<tr>
+<td>Ctrl+P</td>
+<td>Print</td>
+</tr>
+<tr>
+<td>Ctrl+Z, Ctrl+Y</td>
+<td>Undo, Redo</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all</td>
+</tr>
+<tr>
+<td>Ctrl+G, Ctrl+Shift+G</td>
+<td>Group, Ungroup</td>
+</tr>
+<tr>
+<td>Ctrl + mouse wheel</td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Ctrl+0</td>
+<td>Show the whole page</td>
+</tr>
+<tr>
+<td>Space + drag, or drag with the middle mouse button</td>
+<td>Move the view</td>
+</tr>
+</tbody></table></div>
+<h2 id="not-yet-available-in-the-designer">Not yet available in the designer <a class="anchor" href="#not-yet-available-in-the-designer" aria-label="Link to Not yet available in the designer">#</a></h2>
+<p>Conditional display (<code>visible_if</code>) and the font of table headers (<code>header_font</code>) are kept when you save, but can only be changed in the JSON file. See the <a href="template-format.html">template format</a>.</p>
+</main>
+</div>
+</body>
+</html>

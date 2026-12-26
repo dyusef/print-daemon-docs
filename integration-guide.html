@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrasi - Print Engine</title>
+<meta name="description" content="Mencetak dari Electron, Tauri, atau website.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/integration-guide.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html" aria-current="page">Integrasi</a><ul><li><a href="#pilih-cara">Pilih cara</a></li><li><a href="#desktop-cetak-pertama">Desktop: cetak pertama</a></li><li><a href="#menyertakan-engine-di-aplikasi-anda">Menyertakan engine di aplikasi Anda</a></li><li><a href="#website-di-dalam-electron">Website di dalam Electron</a></li><li><a href="#browser-persiapan">Browser: persiapan</a></li><li><a href="#browser-mencetak">Browser: mencetak</a></li><li><a href="#window-preview">Window preview</a></li><li><a href="#template-tanpa-file">Template tanpa file</a></li><li><a href="#banyak-label-dalam-satu-job">Banyak label dalam satu job</a></li><li><a href="#beberapa-template-dalam-satu-job">Beberapa template dalam satu job</a></li><li><a href="#mengikuti-status-job">Mengikuti status job</a></li><li><a href="#menangani-error">Menangani error</a></li></ul></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Format template</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html">Pemecahan masalah</a></li>
+<li><a href="files.html">File contoh</a></li>
+<li><a href="download.html">Unduh</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Panduan integrasi</h1>
+<p>Untuk programmer yang ingin mencetak dari aplikasi desktop atau browser. Daftar lengkap parameter dan error ada di <a href="api.html">API</a>.</p>
+<h2 id="pilih-cara">Pilih cara <a class="anchor" href="#pilih-cara" aria-label="Link ke Pilih cara">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Aplikasi</th>
+<th>Transport</th>
+<th>Klien contoh</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Electron, Node.js, program desktop lain</td>
+<td>STDIO: aplikasi menjalankan <code>print-engine.exe</code></td>
+<td><a href="files/examples/electron/print-engine.js"><code>examples/electron</code></a></td>
+</tr>
+<tr>
+<td>Halaman web</td>
+<td>HTTP: <code>print-engine.exe</code> sudah berjalan di komputer pengguna</td>
+<td><a href="files/examples/browser/print-engine.js"><code>examples/browser</code></a></td>
+</tr>
+</tbody></table></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kebutuhan</th>
+<th>STDIO</th>
+<th>HTTP</th>
+<th>Klien browser</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cetak langsung (silent)</td>
+<td><code>print.submit</code></td>
+<td><code>POST /print</code></td>
+<td><code>print()</code></td>
+</tr>
+<tr>
+<td>Pengguna melihat dulu</td>
+<td><code>print.preview</code></td>
+<td><code>POST /print/preview</code></td>
+<td><code>printWithPreview()</code></td>
+</tr>
+<tr>
+<td>Gambar PNG untuk layar sendiri</td>
+<td><code>preview.render</code></td>
+<td><code>POST /preview</code></td>
+<td><code>preview()</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="desktop-cetak-pertama">Desktop: cetak pertama <a class="anchor" href="#desktop-cetak-pertama" aria-label="Link ke Desktop: cetak pertama">#</a></h2>
+<p>Contoh ini mencetak ke PDF supaya aman dicoba. Jalankan dari root repo setelah membangun program.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> { readFileSync } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:fs&quot;</span>);
+<span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:path&quot;</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">PrintEngine</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./examples/electron/print-engine.js&quot;</span>);
+
+<span class="hljs-keyword">const</span> engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintEngine</span>(<span class="hljs-string">&quot;target/release/print-engine.exe&quot;</span>);
+engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;log&quot;</span>, <span class="hljs-function">(<span class="hljs-params">text</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(text));
+engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;print.completed&quot;</span>, <span class="hljs-function">(<span class="hljs-params">job</span>) =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(job.<span class="hljs-property">job_id</span>, job.<span class="hljs-property">status</span>, job.<span class="hljs-property">message</span> ?? <span class="hljs-string">&quot;&quot;</span>);
+  engine.<span class="hljs-title function_">close</span>();
+});
+
+engine
+  .<span class="hljs-title function_">call</span>(<span class="hljs-string">&quot;print.submit&quot;</span>, {
+    <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;examples/templates/invoice.json&quot;</span>,
+    <span class="hljs-attr">data</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-string">&quot;examples/data/invoice.json&quot;</span>, <span class="hljs-string">&quot;utf8&quot;</span>)),
+    <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Microsoft Print to PDF&quot;</span>,
+    <span class="hljs-attr">output_file</span>: path.<span class="hljs-title function_">resolve</span>(<span class="hljs-string">&quot;invoice.pdf&quot;</span>),
+  })
+  .<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">job</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;diterima:&quot;</span>, job.<span class="hljs-property">job_id</span>))
+  .<span class="hljs-title function_">catch</span>(<span class="hljs-function">(<span class="hljs-params">error</span>) =&gt;</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(error.<span class="hljs-property">data</span>?.<span class="hljs-property">kind</span>, error.<span class="hljs-property">message</span>);
+    engine.<span class="hljs-title function_">close</span>();
+  });</code></pre></div>
+<ul>
+<li>Jalankan satu engine selama aplikasi hidup, bukan satu untuk setiap cetakan.</li>
+<li><code>output_file</code> hanya untuk printer yang menulis ke file. Hapus untuk printer biasa.</li>
+<li>Tanpa <code>printer</code>, engine memakai printer default Windows.</li>
+<li><code>close()</code> menyelesaikan antrean dulu, tetapi menutup window preview yang masih terbuka.</li>
+<li>Pada Electron, jalankan engine di main process.</li>
+</ul>
+<h2 id="menyertakan-engine-di-aplikasi-anda">Menyertakan engine di aplikasi Anda <a class="anchor" href="#menyertakan-engine-di-aplikasi-anda" aria-label="Link ke Menyertakan engine di aplikasi Anda">#</a></h2>
+<p><code>print-engine.exe</code> tidak perlu diinstal. Bawa file itu bersama template bawaan:</p>
+<div class="code"><pre tabindex="0"><code>print-engine\
+  print-engine.exe
+  templates\invoice.pft</code></pre></div>
+<p><strong>Electron</strong> (<code>electron-builder</code>): pakai <code>extraResources</code>, karena program di dalam arsip <code>asar</code> tidak bisa dijalankan.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;build&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;extraResources&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;print-engine&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;to&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;print-engine&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> { app } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;electron&quot;</span>);
+<span class="hljs-keyword">const</span> { spawn } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:child_process&quot;</span>);
+<span class="hljs-keyword">const</span> fs = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:fs&quot;</span>);
+<span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:path&quot;</span>);
+
+<span class="hljs-keyword">const</span> folder = app.<span class="hljs-property">isPackaged</span>
+  ? path.<span class="hljs-title function_">join</span>(process.<span class="hljs-property">resourcesPath</span>, <span class="hljs-string">&quot;print-engine&quot;</span>)
+  : path.<span class="hljs-title function_">join</span>(__dirname, <span class="hljs-string">&quot;print-engine&quot;</span>);
+<span class="hljs-keyword">const</span> executable = path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-engine.exe&quot;</span>);
+<span class="hljs-comment">// Hanya ada di komputer pembuat template.</span>
+<span class="hljs-keyword">const</span> designer = path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-designer.exe&quot;</span>);
+<span class="hljs-keyword">const</span> canEdit = fs.<span class="hljs-title function_">existsSync</span>(designer);
+
+<span class="hljs-comment">// Template yang sudah diubah pengguna didahulukan, supaya tidak hilang saat update.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">templatePath</span>(<span class="hljs-params">name</span>) {
+  <span class="hljs-keyword">const</span> custom = path.<span class="hljs-title function_">join</span>(app.<span class="hljs-title function_">getPath</span>(<span class="hljs-string">&quot;userData&quot;</span>), <span class="hljs-string">&quot;templates&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${name}</span>.pft`</span>);
+  <span class="hljs-keyword">return</span> fs.<span class="hljs-title function_">existsSync</span>(custom) ? custom : path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${name}</span>.pft`</span>);
+}
+
+<span class="hljs-comment">// Tombol &quot;Edit template&quot;: salin template bawaan, lalu buka designer.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">editTemplate</span>(<span class="hljs-params">name</span>) {
+  <span class="hljs-keyword">const</span> custom = path.<span class="hljs-title function_">join</span>(app.<span class="hljs-title function_">getPath</span>(<span class="hljs-string">&quot;userData&quot;</span>), <span class="hljs-string">&quot;templates&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${name}</span>.pft`</span>);
+  <span class="hljs-keyword">if</span> (!fs.<span class="hljs-title function_">existsSync</span>(custom)) {
+    fs.<span class="hljs-title function_">mkdirSync</span>(path.<span class="hljs-title function_">dirname</span>(custom), { <span class="hljs-attr">recursive</span>: <span class="hljs-literal">true</span> });
+    fs.<span class="hljs-title function_">copyFileSync</span>(<span class="hljs-title function_">templatePath</span>(name), custom);
+  }
+  <span class="hljs-title function_">spawn</span>(designer, [<span class="hljs-string">&quot;--design&quot;</span>, custom], { <span class="hljs-attr">detached</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">stdio</span>: <span class="hljs-string">&quot;ignore&quot;</span> }).<span class="hljs-title function_">unref</span>();
+}</code></pre></div>
+<p>Jangan memakai <code>windowsHide</code> saat membuka designer.</p>
+<p><strong>Tauri</strong> (<code>tauri.conf.json</code>): <code>externalBin</code> memerlukan nama file dengan target, yaitu <code>print-engine/print-engine-x86_64-pc-windows-msvc.exe</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;bundle&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;externalBin&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;print-engine/print-engine&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;resources&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;print-engine/templates&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;print-engine/templates&quot;</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p>Jalankan dengan <code>--stdio</code> melalui plugin shell atau <code>std::process::Command</code>, lalu kirim satu pesan JSON per baris seperti di <a href="api.html#stdio-json-rpc-20">API</a>.</p>
+<ul>
+<li>Selalu kirim path template yang lengkap, bukan relatif.</li>
+<li>Folder instalasi biasanya tidak bisa ditulis, jadi simpan template yang diubah di folder data pengguna.</li>
+<li><code>print-designer.exe</code> tidak wajib disertakan. Sembunyikan tombol edit bila <code>canEdit</code> bernilai <code>false</code>. Pakai versi yang sama dengan engine.</li>
+<li>Designer memerlukan WebView2. Engine tidak.</li>
+<li>Designer belum punya pembatasan akses. Siapa pun yang punya filenya bisa membukanya.</li>
+</ul>
+<h2 id="website-di-dalam-electron">Website di dalam Electron <a class="anchor" href="#website-di-dalam-electron" aria-label="Link ke Website di dalam Electron">#</a></h2>
+<p>Bila Electron hanya membungkus website, alurnya: website -&gt; IPC -&gt; main process -&gt; STDIO -&gt; engine. Salin tiga file dari <a href="files.html#exampleselectron"><code>examples/electron</code></a>: <code>print-engine.js</code>, <code>print-bridge.js</code> (main process), dan <code>preload.js</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-comment">// main process</span>
+<span class="hljs-keyword">const</span> { registerPrinting } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./print-bridge.js&quot;</span>);
+
+<span class="hljs-keyword">const</span> <span class="hljs-variable language_">window</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">BrowserWindow</span>({
+  <span class="hljs-attr">webPreferences</span>: { <span class="hljs-attr">preload</span>: path.<span class="hljs-title function_">join</span>(__dirname, <span class="hljs-string">&quot;preload.js&quot;</span>) },
+});
+<span class="hljs-keyword">const</span> printing = <span class="hljs-title function_">registerPrinting</span>({
+  <span class="hljs-variable language_">window</span>,
+  <span class="hljs-attr">origin</span>: <span class="hljs-string">&quot;https://app.example.com&quot;</span>, <span class="hljs-comment">// alamat website Anda</span>
+  <span class="hljs-attr">executable</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-engine.exe&quot;</span>),
+  <span class="hljs-attr">templates</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>),
+});
+app.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;will-quit&quot;</span>, <span class="hljs-function">() =&gt;</span> printing.<span class="hljs-title function_">close</span>());</code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="hljs-comment">// website</span>
+<span class="hljs-keyword">const</span> { <span class="hljs-attr">result</span>: job, error } = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">window</span>.<span class="hljs-property">printing</span>.<span class="hljs-title function_">print</span>({
+  <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;label&quot;</span>, <span class="hljs-comment">// nama file di folder templates, atau isi template itu sendiri</span>
+  datasets,
+  <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Nama printer label&quot;</span>,
+});
+<span class="hljs-keyword">if</span> (error) <span class="hljs-title function_">alert</span>(error.<span class="hljs-property">message</span>); <span class="hljs-comment">// error.kind untuk jenisnya</span></code></pre></div>
+<ul>
+<li>Hanya website di <code>origin</code> yang bisa mencetak, dan hanya lewat lima fungsi di <code>print-bridge.js</code>. Jangan meneruskan nama method bebas dari website.</li>
+<li>Jembatan ini memakai <code>--restricted</code>: website tidak bisa menyebut path file, hanya nama template atau isinya.</li>
+<li>Jangan mengaktifkan <code>nodeIntegration</code> untuk website.</li>
+<li>Engine dijalankan saat pertama kali dipakai, dan dijalankan lagi bila berhenti.</li>
+</ul>
+<h2 id="browser-persiapan">Browser: persiapan <a class="anchor" href="#browser-persiapan" aria-label="Link ke Browser: persiapan">#</a></h2>
+<ol>
+<li><p>Jalankan engine di komputer pengguna. <code>--allow-origin</code> adalah alamat aplikasi web Anda:</p>
+<div class="code"><pre tabindex="0"><code>print-engine.exe --http --allow-origin https://app.example.com</code></pre></div>
+</li>
+<li><p>Ambil token. Token dibuat otomatis saat pertama kali dijalankan:</p>
+<div class="code"><pre tabindex="0"><code>Get-Content &quot;$env:LOCALAPPDATA\print-engine\token&quot;</code></pre></div>
+</li>
+<li><p>Periksa koneksi:</p>
+<div class="code"><pre tabindex="0"><code>$token = Get-Content &quot;$env:LOCALAPPDATA\print-engine\token&quot;
+Invoke-RestMethod http://127.0.0.1:48120/api/v1/info -Headers @{ Authorization = &quot;Bearer $token&quot; }</code></pre></div>
+</li>
+<li><p>Simpan template di <code>%LOCALAPPDATA%\print-engine\templates</code>, misalnya <code>invoice.pft</code>, atau kirim <a href="#template-tanpa-file">template tanpa file</a>. Browser tidak boleh mengirim path file.</p>
+</li>
+</ol>
+<p><strong>Token adalah rahasia.</strong> Siapa pun yang memilikinya bisa mencetak di komputer itu dari halaman yang diizinkan. Jangan menulisnya di kode JavaScript publik atau di repository. Setiap komputer punya token sendiri, jadi pilih salah satu:</p>
+<ul>
+<li>Pengguna atau admin memasukkan token sekali di halaman pengaturan aplikasi Anda.</li>
+<li>Admin memasang token yang sama melalui environment variable <code>PRINT_DAEMON_TOKEN</code>, lalu server Anda memberikannya hanya kepada pengguna yang sudah login.</li>
+</ul>
+<h2 id="browser-mencetak">Browser: mencetak <a class="anchor" href="#browser-mencetak" aria-label="Link ke Browser: mencetak">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">import</span> { <span class="hljs-title class_">PrintEngine</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./print-engine.js&quot;</span>;
+
+<span class="hljs-keyword">const</span> engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintEngine</span>({ token });
+
+<span class="hljs-comment">// Silent</span>
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">print</span>({ <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;invoice&quot;</span>, data, <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;EPSON&quot;</span>, <span class="hljs-attr">copies</span>: <span class="hljs-number">1</span> });
+
+<span class="hljs-comment">// Pengguna melihat halaman dan memilih printer dulu</span>
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">printWithPreview</span>({ <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;invoice&quot;</span>, data });</code></pre></div>
+<p>Browser bisa meminta izin akses jaringan lokal kepada pengguna, dan umumnya mengharuskan halaman Anda memakai HTTPS.</p>
+<h2 id="window-preview">Window preview <a class="anchor" href="#window-preview" aria-label="Link ke Window preview">#</a></h2>
+<p><a class="shot" href="images/preview-window.png"><img src="images/preview-window.png" alt="Window preview" loading="lazy"></a></p>
+<p>Pengguna dapat:</p>
+<ul>
+<li>berpindah halaman dengan <strong>Previous</strong> / <strong>Next</strong> atau Page Up / Page Down;</li>
+<li>memperbesar dengan <strong>Zoom in</strong>, <strong>Zoom out</strong>, <strong>Fit</strong>, atau Ctrl + roda mouse;</li>
+<li>mengganti printer dan jumlah <strong>Copies</strong>;</li>
+<li>menekan <strong>Print</strong> (Enter) atau <strong>Cancel</strong> (Esc). Printer PDF menanyakan lokasi file.</li>
+</ul>
+<p>Yang perlu diketahui programmer:</p>
+<ul>
+<li><code>printer</code> dan <code>copies</code> dari request hanya pilihan awal.</li>
+<li>Panggilan langsung kembali dengan status <code>previewing</code>, tidak menunggu pengguna.</li>
+<li>Window muncul di komputer yang menjalankan engine, maksimum lima sekaligus.</li>
+<li>Engine harus berjalan di sesi pengguna yang login, bukan sebagai Windows service.</li>
+</ul>
+<h2 id="template-tanpa-file">Template tanpa file <a class="anchor" href="#template-tanpa-file" aria-label="Link ke Template tanpa file">#</a></h2>
+<p><code>template</code> juga boleh berisi template itu sendiri. Aplikasi cukup mengirim template dan data dalam satu JSON, tanpa file di komputer pengguna. Ini berlaku untuk STDIO dan HTTP, dan untuk cetak langsung, preview, serta <code>documents</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> request = {
+  <span class="hljs-attr">template</span>: {
+    <span class="hljs-attr">format</span>: <span class="hljs-string">&quot;pft&quot;</span>,
+    <span class="hljs-attr">version</span>: <span class="hljs-string">&quot;1.0.0&quot;</span>,
+    <span class="hljs-attr">metadata</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Label&quot;</span> },
+    <span class="hljs-attr">document</span>: { <span class="hljs-attr">width</span>: <span class="hljs-number">50000</span>, <span class="hljs-attr">height</span>: <span class="hljs-number">30000</span> },
+    <span class="hljs-attr">pages</span>: [
+      {
+        <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;p1&quot;</span>,
+        <span class="hljs-attr">elements</span>: [
+          { <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;nama&quot;</span>, <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-attr">x</span>: <span class="hljs-number">2000</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">2000</span>, <span class="hljs-attr">width</span>: <span class="hljs-number">46000</span>, <span class="hljs-attr">height</span>: <span class="hljs-number">6000</span>, <span class="hljs-attr">value</span>: <span class="hljs-string">&quot;{{name}}&quot;</span> },
+          { <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;kode&quot;</span>, <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;barcode&quot;</span>, <span class="hljs-attr">x</span>: <span class="hljs-number">2000</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">10000</span>, <span class="hljs-attr">width</span>: <span class="hljs-number">46000</span>, <span class="hljs-attr">height</span>: <span class="hljs-number">16000</span>, <span class="hljs-attr">format</span>: <span class="hljs-string">&quot;code128&quot;</span>, <span class="hljs-attr">value</span>: <span class="hljs-string">&quot;{{sku}}&quot;</span> },
+        ],
+      },
+    ],
+  },
+  <span class="hljs-attr">data</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Kain Katun&quot;</span>, <span class="hljs-attr">sku</span>: <span class="hljs-string">&quot;KTN-30S-01&quot;</span> },
+};
+
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">print</span>(request);</code></pre></div>
+<ul>
+<li><strong>Membuat template-nya:</strong> desain seperti biasa di designer, lalu simpan. File <code>.pft</code> tanpa gambar adalah JSON biasa yang bisa langsung disimpan di database atau di kode aplikasi.</li>
+<li><strong>Template dengan gambar</strong> disimpan sebagai ZIP. Ubah menjadi JSON dengan <code>template.load</code>: hasilnya <code>template</code> dan <code>assets</code> (gambar dalam base64). Kirim keduanya bersama <code>data</code>.</li>
+<li><strong>Banyak label:</strong> pakai <a href="#banyak-label-dalam-satu-job"><code>datasets</code></a>, supaya template dan logo cukup dikirim sekali.</li>
+<li>Ukuran satu request maksimum 32 MB lewat HTTP dan 64 MB lewat STDIO.</li>
+<li>Simpan template di satu tempat, misalnya database server, dan beri nomor versi. Jangan menyalinnya ke banyak bagian kode.</li>
+<li>Template dari luar tetap divalidasi. Template tidak bisa menjalankan kode atau membaca file.</li>
+</ul>
+<h2 id="banyak-label-dalam-satu-job">Banyak label dalam satu job <a class="anchor" href="#banyak-label-dalam-satu-job" aria-label="Link ke Banyak label dalam satu job">#</a></h2>
+<p>Ganti <code>data</code> dengan <code>datasets</code>, satu isi untuk setiap label:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">print</span>({
+  <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;label&quot;</span>,
+  <span class="hljs-attr">datasets</span>: [
+    { <span class="hljs-attr">product</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Kain Katun&quot;</span>, <span class="hljs-attr">sku</span>: <span class="hljs-string">&quot;KTN-1&quot;</span>, <span class="hljs-attr">price</span>: <span class="hljs-number">45000</span>, <span class="hljs-attr">ean</span>: <span class="hljs-string">&quot;5901234123457&quot;</span> } },
+    { <span class="hljs-attr">product</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Kain Linen&quot;</span>, <span class="hljs-attr">sku</span>: <span class="hljs-string">&quot;LNN-1&quot;</span>, <span class="hljs-attr">price</span>: <span class="hljs-number">60000</span>, <span class="hljs-attr">ean</span>: <span class="hljs-string">&quot;4006381333931&quot;</span> } },
+  ],
+  <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Nama printer label&quot;</span>,
+});</code></pre></div>
+<ul>
+<li>Maksimum 5.000 halaman per job. <code>copies</code> mengulang seluruh urutan: 1-2-3, 1-2-3.</li>
+<li>Jika satu data salah, tidak ada yang dicetak. Pesan error menyebut <code>datasets[1]</code>, dihitung dari 0.</li>
+<li>Kirim struk sebagai job terpisah, karena panjangnya berbeda-beda.</li>
+</ul>
+<h2 id="beberapa-template-dalam-satu-job">Beberapa template dalam satu job <a class="anchor" href="#beberapa-template-dalam-satu-job" aria-label="Link ke Beberapa template dalam satu job">#</a></h2>
+<p>Ganti <code>template</code> dan <code>data</code> dengan <code>documents</code>:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> request = {
+  <span class="hljs-attr">documents</span>: [
+    { <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;invoice&quot;</span>, <span class="hljs-attr">data</span>: invoiceData },
+    { <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;delivery-note&quot;</span>, <span class="hljs-attr">data</span>: deliveryData },
+    { <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;warranty&quot;</span>, <span class="hljs-attr">data</span>: warrantyData },
+  ],
+  <span class="hljs-attr">copies</span>: <span class="hljs-number">2</span>,
+  <span class="hljs-attr">job_name</span>: <span class="hljs-string">&quot;Order 1001&quot;</span>,
+};
+
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">printWithPreview</span>(request); <span class="hljs-comment">// atau engine.print(request)</span></code></pre></div>
+<ul>
+<li>Halaman dicetak sesuai urutan, dan salinan tetap per set: 1-2-3, 1-2-3.</li>
+<li>Ukuran dan orientasi kertas harus sama, dan semuanya ke satu printer.</li>
+<li>Jika satu dokumen salah, tidak ada yang dicetak. Pesan error menyebut <code>documents[1]</code>, dihitung dari 0.</li>
+<li><code>{{$page}}</code> dan <code>{{$pages}}</code> dihitung per template.</li>
+<li>Maksimum 100 dokumen per job. Untuk satu template dengan banyak data, pakai <code>datasets</code>.</li>
+</ul>
+<h2 id="mengikuti-status-job">Mengikuti status job <a class="anchor" href="#mengikuti-status-job" aria-label="Link ke Mengikuti status job">#</a></h2>
+<div class="code"><pre tabindex="0"><code>previewing -&gt; queued -&gt; printing -&gt; spooled -&gt; completed</code></pre></div>
+<p>Job juga bisa berakhir di <code>failed</code> atau <code>cancelled</code>. <code>previewing</code> hanya ada pada <code>print.preview</code>.</p>
+<ul>
+<li><strong>Desktop:</strong> dengarkan <code>print.progress</code> dan <code>print.completed</code>. Yang kedua dikirim tepat sekali untuk setiap akhir, termasuk gagal dan batal, jadi periksa <code>job.status</code>.</li>
+<li><strong>Browser:</strong> pakai <code>engine.events()</code>, atau tanyakan berkala dengan <code>engine.job(id)</code>:</li>
+</ul>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">waitForJob</span>(<span class="hljs-params">engine, id</span>) {
+  <span class="hljs-keyword">for</span> (;;) {
+    <span class="hljs-keyword">const</span> job = <span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">job</span>(id);
+    <span class="hljs-keyword">if</span> ([<span class="hljs-string">&quot;completed&quot;</span>, <span class="hljs-string">&quot;failed&quot;</span>, <span class="hljs-string">&quot;cancelled&quot;</span>].<span class="hljs-title function_">includes</span>(job.<span class="hljs-property">status</span>)) <span class="hljs-keyword">return</span> job;
+    <span class="hljs-keyword">await</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve</span>) =&gt;</span> <span class="hljs-built_in">setTimeout</span>(resolve, <span class="hljs-number">500</span>));
+  }
+}</code></pre></div>
+<ul>
+<li><code>job.message</code> berisi alasan gagal atau masalah printer, misalnya kertas habis.</li>
+<li><code>job.warnings</code> berisi hal yang perlu diperiksa, misalnya ukuran kertas berbeda.</li>
+<li><code>completed</code> berarti job sudah keluar dari antrean Windows tanpa error. Windows tidak bisa memastikan kertas benar-benar keluar, jadi jangan memakainya sebagai bukti cetak.</li>
+<li>Untuk membatalkan: <code>print.cancel</code>, atau <code>engine.cancel(id)</code> di browser.</li>
+</ul>
+<h2 id="menangani-error">Menangani error <a class="anchor" href="#menangani-error" aria-label="Link ke Menangani error">#</a></h2>
+<p>Kesalahan data dan template langsung ditolak sebelum masuk antrean. Kedua klien contoh memberi <code>error.message</code> dan <code>error.data.kind</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>Yang sebaiknya dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>data_invalid</code></td>
+<td>Lengkapi data. Pesan menyebut element dan nama datanya</td>
+</tr>
+<tr>
+<td><code>template_not_found</code>, <code>template_invalid</code></td>
+<td>Periksa nama atau isi template</td>
+</tr>
+<tr>
+<td><code>printer_not_found</code></td>
+<td>Minta pengguna memilih printer lain</td>
+</tr>
+<tr>
+<td><code>printer_unavailable</code></td>
+<td>Printer offline, antrean penuh, atau terlalu banyak window preview</td>
+</tr>
+<tr>
+<td><code>forbidden</code></td>
+<td>Browser mencoba memakai path file</td>
+</tr>
+</tbody></table></div>
+<p>Daftar lengkapnya ada di <a href="api.html#error">API</a>.</p>
+</main>
+</div>
+</body>
+</html>

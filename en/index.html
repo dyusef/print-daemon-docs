@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Engine - print receipts, labels, and invoices from JSON</title>
+<meta name="description" content="A Windows print engine for Electron, Tauri, and websites. Send a template and JSON data, and it prints.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-index.en.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="en">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Search the documentation" aria-label="Search the documentation" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="../index.html" lang="id" hreflang="id" data-language="id">Bahasa Indonesia</a>
+</header>
+<main id="content" class="home"><section class="hero">
+  <div class="intro">
+    <h1>Send JSON, get a receipt.</h1>
+    <p>A Windows print engine for Electron, Tauri, and websites. Design a template once, then your application only has to send the data.</p>
+    <p class="actions"><a class="button" href="integration-guide.html">Start integrating</a> <a href="designer-guide.html">Design a template</a> <a href="download.html">Download</a></p>
+  </div>
+  <div class="demo">
+    <figure class="request">
+      <figcaption>What your application sends</figcaption>
+      <pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;template&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;receipt-76&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;printer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;EPSON TM-U220&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;number&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TRX-000123&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;shop&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Toko Contoh&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;address&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Jl. Contoh No. 1, Bandung&quot;</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;items&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Product A&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;qty&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Product B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;qty&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Product C&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;qty&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">45000</span> <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">85000</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+    </figure>
+    <figure class="paper">
+      <figcaption>What gets printed, on 76 mm paper</figcaption>
+      <div class="ruler" aria-hidden="true"></div>
+      <img src="../assets/receipt.png" width="598" height="610" alt="Receipt of an Indonesian shop with three products and a total of Rp 85.000">
+    </figure>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <h2>A thousand labels in one request</h2>
+    <p>Send the template and the logo only once. Fill <code>datasets</code> with the data of each label, up to 5,000 pages per job. If one entry is wrong, nothing is printed, and the error message tells you which one.</p>
+    <p><a href="integration-guide.html#many-labels-in-one-job">How to print many labels</a></p>
+  </div>
+  <img class="label" src="../assets/label.png" width="787" height="394" loading="lazy" alt="Product label of 100 x 50 mm with a name, a price, and two barcodes">
+</section>
+
+<section class="split wide">
+  <div>
+    <h2>See the result while you design</h2>
+    <p>The designer shows pictures made by the same engine that prints. Place text, tables, logos, barcodes, and QR codes, then try them with sample data.</p>
+    <p><a href="designer-guide.html">Designer guide</a></p>
+  </div>
+  <a class="shot" href="../images/designer-design.png"><img src="../images/designer-design.png" loading="lazy" alt="The designer with an invoice template"></a>
+</section>
+
+<section>
+  <h2>Choose how to connect</h2>
+  <div class="table"><table>
+    <thead><tr><th>Application</th><th>Run</th><th>Start with</th></tr></thead>
+    <tbody>
+      <tr><td>Electron, Tauri, Node.js</td><td><code>print-engine.exe --stdio</code></td><td><a href="integration-guide.html#desktop-first-print">Desktop: first print</a></td></tr>
+      <tr><td>Website inside Electron</td><td><code>print-engine.exe --stdio --restricted</code></td><td><a href="integration-guide.html#a-website-inside-electron">IPC bridge</a></td></tr>
+      <tr><td>Website in a browser</td><td><code>print-engine.exe --http</code></td><td><a href="integration-guide.html#browser-setup">Browser: setup</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Documentation</h2>
+  <ul class="pages">
+<li><a href="integration-guide.html">Integration</a><p>Print from Electron, Tauri, or a website.</p></li>
+<li><a href="designer-guide.html">Designer</a><p>Create templates visually and fill them with sample data.</p></li>
+<li><a href="template-format.html">Template format</a><p>Inside a .pft file: elements, data binding, and tables.</p></li>
+<li><a href="api.html">API</a><p>Every method, parameter, job status, and error.</p></li>
+<li><a href="troubleshooting.html">Troubleshooting</a><p>Find your error message or symptom, then follow the steps.</p></li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

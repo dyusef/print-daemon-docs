@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unduh - Print Engine</title>
+<meta name="description" content="Unduh print engine dan designer untuk Windows.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/download.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html">Integrasi</a></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Format template</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html">Pemecahan masalah</a></li>
+<li><a href="files.html">File contoh</a></li>
+<li><a href="download.html" aria-current="page">Unduh</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Unduh</h1><p>Program untuk Windows 10 dan 11 (64-bit). Tidak perlu instalasi: ekstrak ZIP-nya, lalu jalankan.</p><h2 id="print-engine">Print Engine</h2><p>Untuk setiap komputer yang mencetak. Berisi engine, klien Electron dan browser, template contoh, serta panduan. Mulai dari <a href="integration-guide.html">panduan integrasi</a>.</p>
+<p><a class="button" href="download/print-engine-portable.zip" download>Unduh Print Engine (3,4 MB)</a></p>
+<p class="hash">Versi 0.1.0. SHA-256: <code>7e8785ba3e3d137f061e4257c2a468152a0e5ff09111dd6ade53a8871544da0b</code></p><h2 id="print-designer">Print Designer</h2><p>Untuk komputer pembuat template. Memerlukan WebView2, yang biasanya sudah ada di Windows. Mulai dari <a href="designer-guide.html">panduan designer</a>.</p>
+<p><a class="button" href="download/print-designer-portable.zip" download>Unduh Print Designer (5,8 MB)</a></p>
+<p class="hash">Versi 0.1.0. SHA-256: <code>b2f34d2f6e413996bead8a13246e1ff2e0aa2073d59935001e6a725807581f89</code></p><h2 id="sebelum-memakai">Sebelum memakai</h2><ul>
+<li>Pakai engine dan designer dari versi yang sama.</li>
+<li>Program belum ditandatangani secara digital, jadi Windows SmartScreen bisa menampilkan peringatan. Cocokkan SHA-256 di atas dengan hasil <code>Get-FileHash nama-file.zip</code> di PowerShell.</li>
+<li>Sudah diuji dengan printer virtual, tetapi belum dengan printer thermal, label, atau dot matrix asli. Cetak contoh dulu sebelum dipakai untuk pekerjaan sungguhan.</li>
+<li>Lisensi library yang dipakai ada di <code>THIRD-PARTY-LICENSES.txt</code> di dalam ZIP.</li>
+</ul></main>
+</div>
+</body>
+</html>

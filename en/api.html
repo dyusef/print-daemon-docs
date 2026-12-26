@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API - Print Engine</title>
+<meta name="description" content="Every method, parameter, job status, and error.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-index.en.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="en">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Search the documentation" aria-label="Search the documentation" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="../api.html" lang="id" hreflang="id" data-language="id">Bahasa Indonesia</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Contents</summary><nav aria-label="Documentation"><ul><li><a href="integration-guide.html">Integration</a></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Template format</a></li>
+<li><a href="api.html" aria-current="page">API</a><ul><li><a href="#stdio-json-rpc-20">STDIO (JSON-RPC 2.0)</a></li><li><a href="#methods">Methods</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#errors">Errors</a></li><li><a href="#http">HTTP</a></li></ul></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="files.html">Example files</a></li>
+<li><a href="download.html">Download</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>API</h1>
+<p>STDIO and HTTP call the same service. Unknown parameters are refused, so that typing mistakes show up at once.</p>
+<h2 id="stdio-json-rpc-20">STDIO (JSON-RPC 2.0) <a class="anchor" href="#stdio-json-rpc-20" aria-label="Link to STDIO (JSON-RPC 2.0)">#</a></h2>
+<p>Run <code>print-engine.exe --stdio</code>.</p>
+<ul>
+<li>One JSON message per line, UTF-8, at most 64 MB. Batches are not supported; <code>params</code> is an object.</li>
+<li>STDOUT carries only the protocol. Read STDERR so that its buffer does not fill up.</li>
+<li><code>--restricted</code> refuses file paths, just like HTTP. Use it when the host passes on requests from a website.</li>
+<li>When STDIN closes, the engine closes its preview windows, finishes the queue, and exits.</li>
+</ul>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;jsonrpc&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2.0&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;method&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;preview.render&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;params&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;template&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;invoice.pft&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;customer&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;John Doe&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;page&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;dpi&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">150</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;format&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;png&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;jsonrpc&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2.0&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;result&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;success&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;image_path&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;C:\\...\\preview-1234-001.png&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1240</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1754</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;page&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;page_count&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;warnings&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="methods">Methods <a class="anchor" href="#methods" aria-label="Link to Methods">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Parameters</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>engine.info</code></td>
+<td>-</td>
+<td>version and list of methods</td>
+</tr>
+<tr>
+<td><code>printer.list</code></td>
+<td>-</td>
+<td><code>printers[]</code></td>
+</tr>
+<tr>
+<td><code>printer.getCapabilities</code></td>
+<td><code>printer</code></td>
+<td>DPI, printable area, paper list (um)</td>
+</tr>
+<tr>
+<td><code>template.list</code></td>
+<td>-</td>
+<td><code>templates[]</code> in the store</td>
+</tr>
+<tr>
+<td><code>template.create</code></td>
+<td><code>name</code>, <code>preset</code> or <code>width</code>/<code>height</code></td>
+<td><code>template</code></td>
+</tr>
+<tr>
+<td><code>template.load</code></td>
+<td><code>template</code></td>
+<td><code>template</code>, <code>assets</code> (base64)</td>
+</tr>
+<tr>
+<td><code>template.save</code></td>
+<td><code>template</code>, <code>assets</code>, <code>path</code> or <code>name</code>, <code>overwrite</code></td>
+<td><code>path</code> or <code>name</code></td>
+</tr>
+<tr>
+<td><code>template.export</code></td>
+<td><code>template</code>, <code>assets</code>, <code>path</code></td>
+<td>a ZIP file, or <code>package_base64</code> without <code>path</code></td>
+</tr>
+<tr>
+<td><code>template.import</code></td>
+<td><code>path</code> or <code>package_base64</code>, <code>name</code>, <code>overwrite</code></td>
+<td><code>name</code>, <code>template</code></td>
+</tr>
+<tr>
+<td><code>template.validate</code></td>
+<td><code>template</code>, <code>assets</code></td>
+<td><code>valid</code>, <code>issues[]</code></td>
+</tr>
+<tr>
+<td><code>preview.render</code></td>
+<td><code>template</code>, <code>assets</code>, <code>data</code>, <code>page</code>, <code>dpi</code>, <code>output</code>, <code>allow_missing</code></td>
+<td><code>image_path</code> or <code>image_base64</code></td>
+</tr>
+<tr>
+<td><code>print.submit</code></td>
+<td><code>template</code>, <code>assets</code>, <code>data</code> or <code>datasets</code>; or <code>documents</code>, <code>printer</code>, <code>copies</code>, <code>job_name</code>, <code>output_file</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td><code>print.preview</code></td>
+<td><code>template</code>, <code>assets</code>, <code>data</code> or <code>datasets</code>; or <code>documents</code>, <code>printer</code>, <code>copies</code>, <code>job_name</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td><code>print.status</code></td>
+<td><code>job_id</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td><code>print.list</code></td>
+<td>-</td>
+<td><code>jobs[]</code></td>
+</tr>
+<tr>
+<td><code>print.cancel</code></td>
+<td><code>job_id</code></td>
+<td>job</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><code>template</code>: a file path (STDIO only), a name in the store, or a template object. <code>assets</code> (<code>{&quot;logo.png&quot;: &quot;&lt;base64&gt;&quot;}</code>) is only for template objects.</li>
+<li>Presets: <code>a4</code>, <code>a5</code>, <code>letter</code>, <code>receipt80</code>, <code>receipt76</code>, <code>receipt58</code>, <code>label</code>.</li>
+<li><code>output</code>: <code>file</code> (the default over STDIO) or <code>base64</code> (the default and only choice over HTTP). Preview files older than a day are deleted when the engine starts.</li>
+<li><code>allow_missing</code>: shows placeholders that have no data yet. Meant for the designer.</li>
+<li>Without <code>printer</code>, the Windows default printer is used.</li>
+<li><code>datasets</code> fills one template with many sets of data in one job, such as labels: <code>{&quot;template&quot;: &quot;label&quot;, &quot;datasets&quot;: [{...}, {...}]}</code>. The template and <code>assets</code> are sent only once. At most 5,000 pages per job. If one entry is wrong, nothing is printed, and the error message names <code>datasets[n]</code> (counted from 0). <code>{{$page}}</code> and <code>{{$pages}}</code> count per entry. A template with <code>auto_height</code> only works if all results have the same length.</li>
+<li><code>documents</code> joins several templates into one job and one preview, in order: <code>[{&quot;template&quot;: &quot;invoice&quot;, &quot;data&quot;: {...}}, {&quot;template&quot;: &quot;delivery-note&quot;, &quot;data&quot;: {...}}]</code>, at most 100. Each entry has its own <code>template</code>, <code>data</code>, and <code>assets</code>. Paper size and orientation must be the same. If one document is wrong, nothing is printed, and the error message names <code>documents[n]</code> (counted from 0). <code>{{$page}}</code> and <code>{{$pages}}</code> count per template. The default job name comes from the first template.</li>
+<li><code>print.submit</code> prints straight away without a dialog. <code>print.preview</code> opens a window with the pages, a choice of printer, and the number of copies; <code>printer</code> and <code>copies</code> are only the initial choice. The method returns at once, and the job is printed only after the user presses Print. At most five windows can be open at a time (<code>printer_unavailable</code>). The window appears on the computer that runs the engine and needs a user&#39;s desktop, so it does not work from a Windows service.</li>
+<li><code>output_file</code> is required for <code>print.submit</code> to a printer with <code>prints_to_file: true</code>, such as Microsoft Print to PDF.</li>
+</ul>
+<p>Template store: <code>%LOCALAPPDATA%\print-engine\templates</code>, or <code>--templates DIR</code>.</p>
+<h2 id="jobs">Jobs <a class="anchor" href="#jobs" aria-label="Link to Jobs">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;job_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;job-1&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;job_name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Invoice&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;printer&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;EPSON&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;printing&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;pages_done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;pages_total&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">3</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;spool_job_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">12</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;warnings&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;created_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1798200000000</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>A job from <code>print.preview</code> starts as <code>previewing</code>, then becomes <code>queued</code> when the user presses Print, or <code>cancelled</code> when the window is closed. <code>print.cancel</code> closes the window too.</p>
+<p><code>queued</code> -&gt; <code>printing</code> -&gt; <code>spooled</code> -&gt; <code>completed</code>, or it ends as <code>failed</code> / <code>cancelled</code>. <code>message</code> holds an error or a problem reported by the spooler, such as no paper. Job numbers start at 1 again each time the engine starts.</p>
+<p>Notifications have no <code>id</code>: <code>print.progress</code> on every change, and <code>print.completed</code> exactly once when a job ends, whatever its final status. The first notification may arrive before the response to <code>print.submit</code>.</p>
+<h2 id="errors">Errors <a class="anchor" href="#errors" aria-label="Link to Errors">#</a></h2>
+<p><code>{&quot;code&quot;:-32003,&quot;message&quot;:&quot;...&quot;,&quot;data&quot;:{&quot;kind&quot;:&quot;data_invalid&quot;}}</code></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>Code</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>method_not_found</code></td>
+<td>-32601</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>invalid_params</code></td>
+<td>-32602</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>-32603</td>
+<td>500</td>
+</tr>
+<tr>
+<td><code>template_invalid</code> (with <code>issues</code>)</td>
+<td>-32001</td>
+<td>422</td>
+</tr>
+<tr>
+<td><code>template_not_found</code></td>
+<td>-32002</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>data_invalid</code></td>
+<td>-32003</td>
+<td>422</td>
+</tr>
+<tr>
+<td><code>printer_not_found</code></td>
+<td>-32004</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>printer_unavailable</code></td>
+<td>-32005</td>
+<td>503</td>
+</tr>
+<tr>
+<td><code>job_not_found</code></td>
+<td>-32006</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>print_failed</code></td>
+<td>-32007</td>
+<td>500</td>
+</tr>
+<tr>
+<td><code>forbidden</code></td>
+<td>-32008</td>
+<td>403</td>
+</tr>
+<tr>
+<td><code>already_exists</code></td>
+<td>-32009</td>
+<td>409</td>
+</tr>
+</tbody></table></div>
+<h2 id="http">HTTP <a class="anchor" href="#http" aria-label="Link to HTTP">#</a></h2>
+<div class="code"><pre tabindex="0"><code>print-engine.exe --http --host 127.0.0.1 --port 48120 --allow-origin https://app.example.com</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Route under <code>/api/v1</code></th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /info</code></td>
+<td><code>engine.info</code></td>
+</tr>
+<tr>
+<td><code>GET /printers</code></td>
+<td><code>printer.list</code></td>
+</tr>
+<tr>
+<td><code>GET /printers/{name}/capabilities</code></td>
+<td><code>printer.getCapabilities</code></td>
+</tr>
+<tr>
+<td><code>GET /templates</code>, <code>GET /templates/{name}</code></td>
+<td><code>template.list</code>, <code>template.load</code></td>
+</tr>
+<tr>
+<td><code>POST /templates/import</code>, <code>POST /templates/validate</code></td>
+<td><code>template.import</code>, <code>template.validate</code></td>
+</tr>
+<tr>
+<td><code>POST /preview</code></td>
+<td><code>preview.render</code>; <code>Accept: image/png</code> returns the image itself</td>
+</tr>
+<tr>
+<td><code>POST /print</code></td>
+<td><code>print.submit</code></td>
+</tr>
+<tr>
+<td><code>POST /print/preview</code></td>
+<td><code>print.preview</code></td>
+</tr>
+<tr>
+<td><code>GET /jobs</code>, <code>GET /jobs/{id}</code>, <code>DELETE /jobs/{id}</code></td>
+<td><code>print.list</code>, <code>print.status</code>, <code>print.cancel</code></td>
+</tr>
+<tr>
+<td><code>GET /events</code></td>
+<td>SSE <code>print.progress</code> and <code>print.completed</code></td>
+</tr>
+<tr>
+<td><code>POST /rpc</code></td>
+<td>JSON-RPC for the other methods</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Every request needs <code>Authorization: Bearer &lt;token&gt;</code>. The token is created automatically in <code>%LOCALAPPDATA%\print-engine\token</code>; change it with <code>--token-file</code> or the <code>PRINT_DAEMON_TOKEN</code> environment variable.</li>
+<li><code>EventSource</code> cannot send headers. Use streaming <code>fetch</code> as in <code>examples/browser/print-engine.js</code>.</li>
+<li>The origin of the web application must be registered with <code>--allow-origin</code> (repeatable).</li>
+<li>The browser may ask the user for permission to access the local network, and generally requires the calling page to use HTTPS.</li>
+</ul>
+<p>LAN access:</p>
+<div class="code"><pre tabindex="0"><code>print-engine.exe --http --host 0.0.0.0 --allow-lan --allow-host 192.168.1.5 --allow-origin https://app.example.com</code></pre></div>
+<p><code>--stdio</code> and <code>--http</code> can be used together; the engine stops when STDIN closes.</p>
+</main>
+</div>
+</body>
+</html>

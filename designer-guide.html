@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designer - Print Engine</title>
+<meta name="description" content="Membuat template secara visual dan mengisinya dengan data contoh.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/designer-guide.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html">Integrasi</a></li>
+<li><a href="designer-guide.html" aria-current="page">Designer</a><ul><li><a href="#mengenal-layar">Mengenal layar</a></li><li><a href="#template-pertama">Template pertama</a></li><li><a href="#element">Element</a></li><li><a href="#memilih-memindah-dan-mengubah-ukuran">Memilih, memindah, dan mengubah ukuran</a></li><li><a href="#grup-dan-layer">Grup dan layer</a></li><li><a href="#memakai-data">Memakai data</a></li><li><a href="#tabel">Tabel</a></li><li><a href="#halaman-dan-kertas">Halaman dan kertas</a></li><li><a href="#mencetak-dari-designer">Mencetak dari designer</a></li><li><a href="#menyimpan-untuk-dipakai-aplikasi">Menyimpan untuk dipakai aplikasi</a></li><li><a href="#pintasan-keyboard">Pintasan keyboard</a></li><li><a href="#belum-bisa-diatur-di-designer">Belum bisa diatur di designer</a></li></ul></li>
+<li><a href="template-format.html">Format template</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html">Pemecahan masalah</a></li>
+<li><a href="files.html">File contoh</a></li>
+<li><a href="download.html">Unduh</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Panduan designer (Print Studio)</h1>
+<p>Untuk orang yang membuat atau mengubah template. Tidak perlu bisa memprogram. Nama tombol ditulis dalam bahasa Inggris, sama seperti di layar.</p>
+<p>Buka designer dengan menjalankan <code>print-designer.exe</code>. Jika ada masalah, lihat <a href="troubleshooting.html">pemecahan masalah</a>.</p>
+<h2 id="mengenal-layar">Mengenal layar <a class="anchor" href="#mengenal-layar" aria-label="Link ke Mengenal layar">#</a></h2>
+<p><a class="shot" href="images/designer-design.png"><img src="images/designer-design.png" alt="Tampilan Design" loading="lazy"></a></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Isi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Atas</td>
+<td>File, undo/redo, tampilan <strong>Design</strong> / <strong>Preview</strong>, snap, zoom</td>
+</tr>
+<tr>
+<td>Kiri</td>
+<td>Element yang bisa ditambahkan</td>
+</tr>
+<tr>
+<td>Tengah</td>
+<td>Kertas dengan penggaris dalam mm</td>
+</tr>
+<tr>
+<td>Kanan</td>
+<td>Properti element terpilih (atau <strong>Page setup</strong> bila tidak ada yang dipilih), <strong>Layers</strong>, <strong>Data fields</strong>, <strong>Sample data</strong></td>
+</tr>
+<tr>
+<td>Bawah</td>
+<td>Pesan error dan peringatan, nomor halaman, <strong>Add page</strong>, <strong>Remove page</strong></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Design</strong> untuk mengedit. Tabel tampil tanpa baris, dan barcode yang isinya dari data tampil sebagai kotak kosong. Itu normal.</li>
+<li><strong>Preview</strong> menunjukkan hasil dengan data contoh, termasuk halaman tambahan. Di sini element tidak bisa diedit.</li>
+</ul>
+<p><a class="shot" href="images/designer-preview.png"><img src="images/designer-preview.png" alt="Tampilan Preview" loading="lazy"></a></p>
+<h2 id="template-pertama">Template pertama <a class="anchor" href="#template-pertama" aria-label="Link ke Template pertama">#</a></h2>
+<ol>
+<li>Pilih ukuran di <strong>New…</strong>: A4, A5, Letter, Receipt 80 mm, Receipt 76 mm, Receipt 58 mm, atau Label 100 x 50 mm.</li>
+<li>Tempel contoh data dari aplikasi Anda ke <strong>Sample data</strong>. Formatnya JSON.</li>
+<li>Klik sebuah nama di <strong>Data fields</strong>. Teks baru yang berisi data itu muncul di kertas.</li>
+<li>Seret teks ke tempatnya, lalu atur font dan ukuran di panel kanan.</li>
+<li>Klik daftar bertanda <code>[ ]</code>, misalnya <code>items [ ]</code>, untuk membuat tabel.</li>
+<li>Buka <strong>Preview</strong> untuk memeriksa hasilnya.</li>
+<li>Tekan <strong>Save</strong>.</li>
+</ol>
+<p><strong>Sample data</strong> tidak ikut disimpan di template. Simpan sendiri contoh datanya bila akan dipakai lagi.</p>
+<h2 id="element">Element <a class="anchor" href="#element" aria-label="Link ke Element">#</a></h2>
+<p>Seret element dari kiri ke kertas, atau klik untuk menaruhnya di sudut kiri atas margin.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Kegunaan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Text</strong></td>
+<td>Teks tetap, data, atau campuran, misalnya <code>Kepada: {{customer.name}}</code></td>
+</tr>
+<tr>
+<td><strong>Rectangle</strong></td>
+<td>Kotak dengan garis tepi (<strong>Border</strong>), warna isi (<strong>Fill</strong>), dan sudut membulat</td>
+</tr>
+<tr>
+<td><strong>Line</strong></td>
+<td>Garis lurus: <strong>Solid</strong>, <strong>Dashed</strong>, atau <strong>Dotted</strong></td>
+</tr>
+<tr>
+<td><strong>Table</strong></td>
+<td>Daftar yang jumlah barisnya mengikuti data</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>Logo atau gambar, maksimum 20 MB. Gambar disimpan di dalam template</td>
+</tr>
+<tr>
+<td><strong>Barcode</strong></td>
+<td>Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF</td>
+</tr>
+<tr>
+<td><strong>QR code</strong></td>
+<td>Kode QR. <strong>Error correction</strong> lebih tinggi lebih tahan rusak, tetapi lebih padat</td>
+</tr>
+</tbody></table></div>
+<p>Teks yang keluar dari kotaknya akan terpotong. Perbesar kotaknya bila teks tidak tampil utuh.</p>
+<h2 id="memilih-memindah-dan-mengubah-ukuran">Memilih, memindah, dan mengubah ukuran <a class="anchor" href="#memilih-memindah-dan-mengubah-ukuran" aria-label="Link ke Memilih, memindah, dan mengubah ukuran">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tindakan</th>
+<th>Cara</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pilih satu</td>
+<td>Klik</td>
+</tr>
+<tr>
+<td>Tambah atau kurangi pilihan</td>
+<td>Ctrl + klik atau Shift + klik</td>
+</tr>
+<tr>
+<td>Pilih beberapa</td>
+<td>Seret kotak dari area kosong</td>
+</tr>
+<tr>
+<td>Pilih semua</td>
+<td>Ctrl+A</td>
+</tr>
+<tr>
+<td>Pindah</td>
+<td>Seret, atau tombol panah (1 mm)</td>
+</tr>
+<tr>
+<td>Pindah lebih jauh / lebih halus</td>
+<td>Shift + panah (10 mm) / Alt + panah (0,1 mm)</td>
+</tr>
+<tr>
+<td>Ubah ukuran</td>
+<td>Seret kotak kecil di tepi element</td>
+</tr>
+<tr>
+<td>Batalkan seretan</td>
+<td>Esc</td>
+</tr>
+<tr>
+<td>Hapus</td>
+<td>Delete</td>
+</tr>
+</tbody></table></div>
+<p>Posisi yang tepat bisa diketik di <strong>X</strong>, <strong>Y</strong>, <strong>Width</strong>, dan <strong>Height</strong>.</p>
+<p><strong>Snap</strong> menempelkan posisi ke grid 1, 2, 5, atau 10 mm. Tahan Alt saat menyeret untuk mengabaikannya.</p>
+<h2 id="grup-dan-layer">Grup dan layer <a class="anchor" href="#grup-dan-layer" aria-label="Link ke Grup dan layer">#</a></h2>
+<ul>
+<li><strong>Grup:</strong> pilih beberapa element, lalu Ctrl+G. Mengklik salah satunya memilih semuanya. Klik dua kali untuk mengedit satu anggota saja. Ctrl+Shift+G melepas grup.</li>
+<li><strong>Layers:</strong> element paling atas di daftar digambar paling depan. Tombol panah di panel itu mengubah urutannya.</li>
+<li><strong>Name in the layer list</strong> memberi nama agar element mudah dicari.</li>
+</ul>
+<h2 id="memakai-data">Memakai data <a class="anchor" href="#memakai-data" aria-label="Link ke Memakai data">#</a></h2>
+<p>Tulis nama data di antara <code>{{</code> dan <code>}}</code>. Data bertingkat memakai titik, misalnya <code>{{customer.name}}</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tulis</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{{invoice.number}}</code></td>
+<td><code>INV-001</code></td>
+</tr>
+<tr>
+<td><code>Rp {{invoice.total | number:id}}</code></td>
+<td><code>Rp 150.000</code></td>
+</tr>
+<tr>
+<td><code>{{price | number:en:2}}</code></td>
+<td><code>10,000.00</code></td>
+</tr>
+<tr>
+<td><code>{{customer.name | upper}}</code></td>
+<td><code>JOHN DOE</code></td>
+</tr>
+<tr>
+<td><code>{{note | default:-}}</code></td>
+<td><code>-</code> bila <code>note</code> tidak ada</td>
+</tr>
+<tr>
+<td><code>Hal. {{$page}} dari {{$pages}}</code></td>
+<td><code>Hal. 1 dari 3</code></td>
+</tr>
+</tbody></table></div>
+<p>Saat mencetak, setiap data yang dipakai harus ada. Pakai <code>default</code> untuk data yang boleh kosong.</p>
+<h2 id="tabel">Tabel <a class="anchor" href="#tabel" aria-label="Link ke Tabel">#</a></h2>
+<ul>
+<li><strong>Rows from list</strong> adalah nama daftarnya, misalnya <code>items</code>.</li>
+<li>Kolom memakai nama di dalam baris: tulis <code>{{name}}</code>, bukan <code>{{items.name}}</code>.</li>
+<li><code>{{$index}}</code> memberi nomor baris mulai dari 1.</li>
+<li>Lebar semua kolom tidak boleh melebihi lebar tabel. Angkanya tampil di samping <strong>Columns</strong>.</li>
+<li>Isi sel hanya satu baris. Teks yang terlalu panjang dipotong.</li>
+</ul>
+<p><strong>Tabel panjang:</strong> tinggi kotak tabel adalah ruang per halaman. Baris yang tidak muat pindah ke halaman baru, dan element lain diulang di sana. Atur <strong>Show on</strong> pada element lain:</p>
+<ul>
+<li><strong>First page</strong> untuk kop surat.</li>
+<li><strong>Last page</strong> untuk total dan tanda tangan.</li>
+</ul>
+<h2 id="halaman-dan-kertas">Halaman dan kertas <a class="anchor" href="#halaman-dan-kertas" aria-label="Link ke Halaman dan kertas">#</a></h2>
+<p>Klik area kosong untuk membuka <strong>Page setup</strong>.</p>
+<ul>
+<li>Ukuran, orientasi, dan margin berlaku untuk semua halaman dalam satu template.</li>
+<li><strong>Margins</strong> hanya garis bantu. Element tetap tercetak di luarnya.</li>
+<li><strong>Add page</strong> menambah halaman dengan susunan sendiri. Semua halaman memakai data yang sama.</li>
+<li><strong>Paper length follows the content (receipt)</strong> membuat panjang kertas mengikuti isi. Hanya untuk template satu halaman.</li>
+</ul>
+<p>Jika tiap halaman berasal dari template berbeda, buat template terpisah. Aplikasi Anda bisa <a href="integration-guide.html#beberapa-template-dalam-satu-job">mencetaknya sebagai satu job</a>.</p>
+<h2 id="mencetak-dari-designer">Mencetak dari designer <a class="anchor" href="#mencetak-dari-designer" aria-label="Link ke Mencetak dari designer">#</a></h2>
+<ol>
+<li>Klik <strong>Print</strong> atau tekan Ctrl+P.</li>
+<li>Pilih printer dan jumlah di <strong>Copies</strong>.</li>
+<li>Klik <strong>Print</strong>. Printer PDF menanyakan lokasi file lebih dulu.</li>
+</ol>
+<p>Yang dicetak adalah template saat ini dengan data contoh, termasuk perubahan yang belum disimpan. Untuk template baru, cetak satu lembar dulu, ukur dengan penggaris, dan pindai barcode-nya.</p>
+<h2 id="menyimpan-untuk-dipakai-aplikasi">Menyimpan untuk dipakai aplikasi <a class="anchor" href="#menyimpan-untuk-dipakai-aplikasi" aria-label="Link ke Menyimpan untuk dipakai aplikasi">#</a></h2>
+<ul>
+<li><strong>Aplikasi desktop</strong> bisa membuka file <code>.pft</code> dari folder mana pun.</li>
+<li><strong>Tanpa file:</strong> aplikasi bisa mengirim isi template bersama datanya, lihat <a href="integration-guide.html#template-tanpa-file">panduan integrasi</a>.</li>
+<li><strong>Aplikasi browser</strong> yang memakai nama template membacanya dari folder <code>%LOCALAPPDATA%\print-engine\templates</code>. File <code>invoice.pft</code> di sana dipanggil dengan nama <code>invoice</code>.</li>
+</ul>
+<h2 id="pintasan-keyboard">Pintasan keyboard <a class="anchor" href="#pintasan-keyboard" aria-label="Link ke Pintasan keyboard">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tombol</th>
+<th>Fungsi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ctrl+N</td>
+<td>Template A4 baru</td>
+</tr>
+<tr>
+<td>Ctrl+O, Ctrl+S, Ctrl+Shift+S</td>
+<td>Open, Save, Save as</td>
+</tr>
+<tr>
+<td>Ctrl+P</td>
+<td>Print</td>
+</tr>
+<tr>
+<td>Ctrl+Z, Ctrl+Y</td>
+<td>Undo, Redo</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Pilih semua</td>
+</tr>
+<tr>
+<td>Ctrl+G, Ctrl+Shift+G</td>
+<td>Group, Ungroup</td>
+</tr>
+<tr>
+<td>Ctrl + roda mouse</td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Ctrl+0</td>
+<td>Tampilkan seluruh kertas</td>
+</tr>
+<tr>
+<td>Spasi + seret, atau seret dengan tombol tengah mouse</td>
+<td>Geser tampilan</td>
+</tr>
+</tbody></table></div>
+<h2 id="belum-bisa-diatur-di-designer">Belum bisa diatur di designer <a class="anchor" href="#belum-bisa-diatur-di-designer" aria-label="Link ke Belum bisa diatur di designer">#</a></h2>
+<p>Kondisi tampil (<code>visible_if</code>) dan font judul tabel (<code>header_font</code>) tetap tersimpan, tetapi hanya bisa diubah di file JSON. Lihat <a href="template-format.html">format template</a>.</p>
+</main>
+</div>
+</body>
+</html>

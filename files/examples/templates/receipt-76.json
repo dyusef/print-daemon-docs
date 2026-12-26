@@ -1,0 +1,32 @@
+{
+  "format": "pft",
+  "version": "1.0.0",
+  "metadata": { "name": "Receipt 76 mm", "description": "Dot matrix receipt such as the Epson TM-U220, the paper length follows the items" },
+  "document": { "width": 76000, "height": 67000, "unit": "um", "auto_height": true },
+  "pages": [
+    {
+      "id": "page-1",
+      "elements": [
+        { "id": "shop", "type": "text", "x": 7000, "y": 4000, "width": 62000, "height": 7000,
+          "value": "{{shop.name | upper}}", "align": "center", "font": { "family": "Arial", "size": 14, "bold": true } },
+        { "id": "address", "type": "text", "x": 7000, "y": 11500, "width": 62000, "height": 9000,
+          "value": "{{shop.address}}", "align": "center", "font": { "family": "Arial", "size": 9 } },
+        { "id": "number", "type": "text", "x": 7000, "y": 21000, "width": 62000, "height": 5000,
+          "value": "No. {{number}}", "font": { "family": "Arial", "size": 10 } },
+        { "id": "line-1", "type": "line", "x": 7000, "y": 27000, "width": 62000, "height": 0, "stroke": { "width": 350 } },
+        { "id": "items", "type": "table", "x": 7000, "y": 28000, "width": 62000, "height": 6000,
+          "rows": "items", "row_height": 5500, "cell_padding": 0, "font": { "family": "Arial", "size": 10 },
+          "columns": [
+            { "width": 32000, "value": "{{name}}" },
+            { "width": 9000, "value": "{{qty}}x", "align": "right" },
+            { "width": 21000, "value": "{{total | number:id}}", "align": "right" }
+          ] },
+        { "id": "line-2", "type": "line", "x": 7000, "y": 35000, "width": 62000, "height": 0, "stroke": { "width": 350 } },
+        { "id": "total", "type": "text", "x": 7000, "y": 37000, "width": 62000, "height": 7000,
+          "value": "TOTAL  Rp {{total | number:id}}", "align": "right", "font": { "family": "Arial", "size": 13, "bold": true } },
+        { "id": "thanks", "type": "text", "x": 7000, "y": 49000, "width": 62000, "height": 6000,
+          "value": "Terima kasih", "align": "center", "font": { "family": "Arial", "size": 10 } }
+      ]
+    }
+  ]
+}

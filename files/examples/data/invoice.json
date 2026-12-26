@@ -1,0 +1,8 @@
+{
+  "invoice": { "number": "INV-2026-001", "date": "25/12/2026", "total": 40000, "paid": true },
+  "customer": { "name": "John Doe", "address": "Jl. Contoh No. 1, Bandung" },
+  "items": [
+    { "name": "Product A", "qty": 2, "price": 10000, "total": 20000 },
+    { "name": "Product B", "qty": 1, "price": 20000, "total": 20000 }
+  ]
+}

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration - Print Engine</title>
+<meta name="description" content="Print from Electron, Tauri, or a website.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-index.en.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="en">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Search the documentation" aria-label="Search the documentation" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="../integration-guide.html" lang="id" hreflang="id" data-language="id">Bahasa Indonesia</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Contents</summary><nav aria-label="Documentation"><ul><li><a href="integration-guide.html" aria-current="page">Integration</a><ul><li><a href="#choose-a-transport">Choose a transport</a></li><li><a href="#desktop-first-print">Desktop: first print</a></li><li><a href="#shipping-the-engine-with-your-application">Shipping the engine with your application</a></li><li><a href="#a-website-inside-electron">A website inside Electron</a></li><li><a href="#browser-setup">Browser: setup</a></li><li><a href="#browser-printing">Browser: printing</a></li><li><a href="#preview-window">Preview window</a></li><li><a href="#templates-without-files">Templates without files</a></li><li><a href="#many-labels-in-one-job">Many labels in one job</a></li><li><a href="#several-templates-in-one-job">Several templates in one job</a></li><li><a href="#following-the-job-status">Following the job status</a></li><li><a href="#handling-errors">Handling errors</a></li></ul></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Template format</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="files.html">Example files</a></li>
+<li><a href="download.html">Download</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Integration guide</h1>
+<p>For developers who want to print from a desktop application or a browser. The <a href="api.html">API</a> lists every parameter and error.</p>
+<h2 id="choose-a-transport">Choose a transport <a class="anchor" href="#choose-a-transport" aria-label="Link to Choose a transport">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Transport</th>
+<th>Example client</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Electron, Node.js, other desktop programs</td>
+<td>STDIO: the application starts <code>print-engine.exe</code></td>
+<td><a href="../files/examples/electron/print-engine.js"><code>examples/electron</code></a></td>
+</tr>
+<tr>
+<td>Web page</td>
+<td>HTTP: <code>print-engine.exe</code> is already running on the user&#39;s computer</td>
+<td><a href="../files/examples/browser/print-engine.js"><code>examples/browser</code></a></td>
+</tr>
+</tbody></table></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>STDIO</th>
+<th>HTTP</th>
+<th>Browser client</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>To print straight away (silent)</td>
+<td><code>print.submit</code></td>
+<td><code>POST /print</code></td>
+<td><code>print()</code></td>
+</tr>
+<tr>
+<td>The user to check first</td>
+<td><code>print.preview</code></td>
+<td><code>POST /print/preview</code></td>
+<td><code>printWithPreview()</code></td>
+</tr>
+<tr>
+<td>A PNG for your own screen</td>
+<td><code>preview.render</code></td>
+<td><code>POST /preview</code></td>
+<td><code>preview()</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="desktop-first-print">Desktop: first print <a class="anchor" href="#desktop-first-print" aria-label="Link to Desktop: first print">#</a></h2>
+<p>This example prints to a PDF, so it is safe to try. Run it from the root of the repository after building the program.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> { readFileSync } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:fs&quot;</span>);
+<span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:path&quot;</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">PrintEngine</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./examples/electron/print-engine.js&quot;</span>);
+
+<span class="hljs-keyword">const</span> engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintEngine</span>(<span class="hljs-string">&quot;target/release/print-engine.exe&quot;</span>);
+engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;log&quot;</span>, <span class="hljs-function">(<span class="hljs-params">text</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(text));
+engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;print.completed&quot;</span>, <span class="hljs-function">(<span class="hljs-params">job</span>) =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(job.<span class="hljs-property">job_id</span>, job.<span class="hljs-property">status</span>, job.<span class="hljs-property">message</span> ?? <span class="hljs-string">&quot;&quot;</span>);
+  engine.<span class="hljs-title function_">close</span>();
+});
+
+engine
+  .<span class="hljs-title function_">call</span>(<span class="hljs-string">&quot;print.submit&quot;</span>, {
+    <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;examples/templates/invoice.json&quot;</span>,
+    <span class="hljs-attr">data</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-string">&quot;examples/data/invoice.json&quot;</span>, <span class="hljs-string">&quot;utf8&quot;</span>)),
+    <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Microsoft Print to PDF&quot;</span>,
+    <span class="hljs-attr">output_file</span>: path.<span class="hljs-title function_">resolve</span>(<span class="hljs-string">&quot;invoice.pdf&quot;</span>),
+  })
+  .<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">job</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;accepted:&quot;</span>, job.<span class="hljs-property">job_id</span>))
+  .<span class="hljs-title function_">catch</span>(<span class="hljs-function">(<span class="hljs-params">error</span>) =&gt;</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(error.<span class="hljs-property">data</span>?.<span class="hljs-property">kind</span>, error.<span class="hljs-property">message</span>);
+    engine.<span class="hljs-title function_">close</span>();
+  });</code></pre></div>
+<ul>
+<li>Run one engine for as long as your application is open, not one per print.</li>
+<li><code>output_file</code> is only for printers that write to a file. Leave it out for ordinary printers.</li>
+<li>Without <code>printer</code>, the engine uses the Windows default printer.</li>
+<li><code>close()</code> finishes the queue first, but closes any preview window that is still open.</li>
+<li>In Electron, run the engine in the main process.</li>
+</ul>
+<h2 id="shipping-the-engine-with-your-application">Shipping the engine with your application <a class="anchor" href="#shipping-the-engine-with-your-application" aria-label="Link to Shipping the engine with your application">#</a></h2>
+<p><code>print-engine.exe</code> needs no installation. Ship it together with your built-in templates:</p>
+<div class="code"><pre tabindex="0"><code>print-engine\
+  print-engine.exe
+  templates\invoice.pft</code></pre></div>
+<p><strong>Electron</strong> (<code>electron-builder</code>): use <code>extraResources</code>, because a program inside the <code>asar</code> archive cannot be started.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;build&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;extraResources&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;print-engine&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;to&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;print-engine&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> { app } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;electron&quot;</span>);
+<span class="hljs-keyword">const</span> { spawn } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:child_process&quot;</span>);
+<span class="hljs-keyword">const</span> fs = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:fs&quot;</span>);
+<span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:path&quot;</span>);
+
+<span class="hljs-keyword">const</span> folder = app.<span class="hljs-property">isPackaged</span>
+  ? path.<span class="hljs-title function_">join</span>(process.<span class="hljs-property">resourcesPath</span>, <span class="hljs-string">&quot;print-engine&quot;</span>)
+  : path.<span class="hljs-title function_">join</span>(__dirname, <span class="hljs-string">&quot;print-engine&quot;</span>);
+<span class="hljs-keyword">const</span> executable = path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-engine.exe&quot;</span>);
+<span class="hljs-comment">// Only present on computers where templates are made.</span>
+<span class="hljs-keyword">const</span> designer = path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-designer.exe&quot;</span>);
+<span class="hljs-keyword">const</span> canEdit = fs.<span class="hljs-title function_">existsSync</span>(designer);
+
+<span class="hljs-comment">// A template changed by the user comes first, so that updates do not undo it.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">templatePath</span>(<span class="hljs-params">name</span>) {
+  <span class="hljs-keyword">const</span> custom = path.<span class="hljs-title function_">join</span>(app.<span class="hljs-title function_">getPath</span>(<span class="hljs-string">&quot;userData&quot;</span>), <span class="hljs-string">&quot;templates&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${name}</span>.pft`</span>);
+  <span class="hljs-keyword">return</span> fs.<span class="hljs-title function_">existsSync</span>(custom) ? custom : path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${name}</span>.pft`</span>);
+}
+
+<span class="hljs-comment">// &quot;Edit template&quot; button: copy the built-in template, then open the designer.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">editTemplate</span>(<span class="hljs-params">name</span>) {
+  <span class="hljs-keyword">const</span> custom = path.<span class="hljs-title function_">join</span>(app.<span class="hljs-title function_">getPath</span>(<span class="hljs-string">&quot;userData&quot;</span>), <span class="hljs-string">&quot;templates&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${name}</span>.pft`</span>);
+  <span class="hljs-keyword">if</span> (!fs.<span class="hljs-title function_">existsSync</span>(custom)) {
+    fs.<span class="hljs-title function_">mkdirSync</span>(path.<span class="hljs-title function_">dirname</span>(custom), { <span class="hljs-attr">recursive</span>: <span class="hljs-literal">true</span> });
+    fs.<span class="hljs-title function_">copyFileSync</span>(<span class="hljs-title function_">templatePath</span>(name), custom);
+  }
+  <span class="hljs-title function_">spawn</span>(designer, [<span class="hljs-string">&quot;--design&quot;</span>, custom], { <span class="hljs-attr">detached</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">stdio</span>: <span class="hljs-string">&quot;ignore&quot;</span> }).<span class="hljs-title function_">unref</span>();
+}</code></pre></div>
+<p>Do not use <code>windowsHide</code> when opening the designer.</p>
+<p><strong>Tauri</strong> (<code>tauri.conf.json</code>): <code>externalBin</code> needs a file name that includes the target, <code>print-engine/print-engine-x86_64-pc-windows-msvc.exe</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;bundle&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;externalBin&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;print-engine/print-engine&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;resources&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;print-engine/templates&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;print-engine/templates&quot;</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p>Start it with <code>--stdio</code> through the shell plugin or <code>std::process::Command</code>, then send one JSON message per line as described in the <a href="api.html#stdio-json-rpc-20">API</a>.</p>
+<ul>
+<li>Always send the full path of a template, not a relative one.</li>
+<li>The installation folder is usually read-only, so keep changed templates in the user&#39;s data folder.</li>
+<li>Shipping <code>print-designer.exe</code> is optional. Hide the edit button when <code>canEdit</code> is <code>false</code>. Use the same version as the engine.</li>
+<li>The designer needs WebView2. The engine does not.</li>
+<li>The designer has no access control yet. Anyone who has the file can open it.</li>
+</ul>
+<h2 id="a-website-inside-electron">A website inside Electron <a class="anchor" href="#a-website-inside-electron" aria-label="Link to A website inside Electron">#</a></h2>
+<p>When Electron only wraps a website, requests travel like this: website -&gt; IPC -&gt; main process -&gt; STDIO -&gt; engine. Copy three files from <a href="files.html#exampleselectron"><code>examples/electron</code></a>: <code>print-engine.js</code>, <code>print-bridge.js</code> (main process), and <code>preload.js</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-comment">// main process</span>
+<span class="hljs-keyword">const</span> { registerPrinting } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./print-bridge.js&quot;</span>);
+
+<span class="hljs-keyword">const</span> <span class="hljs-variable language_">window</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">BrowserWindow</span>({
+  <span class="hljs-attr">webPreferences</span>: { <span class="hljs-attr">preload</span>: path.<span class="hljs-title function_">join</span>(__dirname, <span class="hljs-string">&quot;preload.js&quot;</span>) },
+});
+<span class="hljs-keyword">const</span> printing = <span class="hljs-title function_">registerPrinting</span>({
+  <span class="hljs-variable language_">window</span>,
+  <span class="hljs-attr">origin</span>: <span class="hljs-string">&quot;https://app.example.com&quot;</span>, <span class="hljs-comment">// the address of your website</span>
+  <span class="hljs-attr">executable</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-engine.exe&quot;</span>),
+  <span class="hljs-attr">templates</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>),
+});
+app.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;will-quit&quot;</span>, <span class="hljs-function">() =&gt;</span> printing.<span class="hljs-title function_">close</span>());</code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="hljs-comment">// website</span>
+<span class="hljs-keyword">const</span> { <span class="hljs-attr">result</span>: job, error } = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">window</span>.<span class="hljs-property">printing</span>.<span class="hljs-title function_">print</span>({
+  <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;label&quot;</span>, <span class="hljs-comment">// name of a file in the templates folder, or the template itself</span>
+  datasets,
+  <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Name of the label printer&quot;</span>,
+});
+<span class="hljs-keyword">if</span> (error) <span class="hljs-title function_">alert</span>(error.<span class="hljs-property">message</span>); <span class="hljs-comment">// error.kind tells the type</span></code></pre></div>
+<ul>
+<li>Only the website at <code>origin</code> can print, and only through the five functions in <code>print-bridge.js</code>. Do not pass on arbitrary method names from the website.</li>
+<li>The bridge uses <code>--restricted</code>: the website cannot name file paths, only template names or template contents.</li>
+<li>Do not enable <code>nodeIntegration</code> for the website.</li>
+<li>The engine starts when it is first used, and starts again if it has stopped.</li>
+</ul>
+<h2 id="browser-setup">Browser: setup <a class="anchor" href="#browser-setup" aria-label="Link to Browser: setup">#</a></h2>
+<ol>
+<li><p>Start the engine on the user&#39;s computer. <code>--allow-origin</code> is the address of your web application:</p>
+<div class="code"><pre tabindex="0"><code>print-engine.exe --http --allow-origin https://app.example.com</code></pre></div>
+</li>
+<li><p>Get the token. It is created the first time the engine runs:</p>
+<div class="code"><pre tabindex="0"><code>Get-Content &quot;$env:LOCALAPPDATA\print-engine\token&quot;</code></pre></div>
+</li>
+<li><p>Check the connection:</p>
+<div class="code"><pre tabindex="0"><code>$token = Get-Content &quot;$env:LOCALAPPDATA\print-engine\token&quot;
+Invoke-RestMethod http://127.0.0.1:48120/api/v1/info -Headers @{ Authorization = &quot;Bearer $token&quot; }</code></pre></div>
+</li>
+<li><p>Save templates in <code>%LOCALAPPDATA%\print-engine\templates</code>, for example <code>invoice.pft</code>, or send <a href="#templates-without-files">templates without files</a>. A browser may not send file paths.</p>
+</li>
+</ol>
+<p><strong>The token is a secret.</strong> Anyone who has it can print on that computer from an allowed page. Do not put it in public JavaScript or in a repository. Every computer has its own token, so choose one of these:</p>
+<ul>
+<li>The user or an administrator enters the token once on a settings page of your application.</li>
+<li>An administrator sets the same token through the <code>PRINT_DAEMON_TOKEN</code> environment variable, and your server gives it only to signed-in users.</li>
+</ul>
+<h2 id="browser-printing">Browser: printing <a class="anchor" href="#browser-printing" aria-label="Link to Browser: printing">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">import</span> { <span class="hljs-title class_">PrintEngine</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./print-engine.js&quot;</span>;
+
+<span class="hljs-keyword">const</span> engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintEngine</span>({ token });
+
+<span class="hljs-comment">// Silent</span>
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">print</span>({ <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;invoice&quot;</span>, data, <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;EPSON&quot;</span>, <span class="hljs-attr">copies</span>: <span class="hljs-number">1</span> });
+
+<span class="hljs-comment">// The user checks the pages and chooses the printer first</span>
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">printWithPreview</span>({ <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;invoice&quot;</span>, data });</code></pre></div>
+<p>The browser may ask the user for permission to access the local network, and generally requires your page to use HTTPS.</p>
+<h2 id="preview-window">Preview window <a class="anchor" href="#preview-window" aria-label="Link to Preview window">#</a></h2>
+<p><a class="shot" href="../images/preview-window.png"><img src="../images/preview-window.png" alt="Preview window" loading="lazy"></a></p>
+<p>The user can:</p>
+<ul>
+<li>change pages with <strong>Previous</strong> / <strong>Next</strong> or Page Up / Page Down;</li>
+<li>zoom with <strong>Zoom in</strong>, <strong>Zoom out</strong>, <strong>Fit</strong>, or Ctrl + mouse wheel;</li>
+<li>change the printer and the number of <strong>Copies</strong>;</li>
+<li>press <strong>Print</strong> (Enter) or <strong>Cancel</strong> (Esc). PDF printers ask where to save the file.</li>
+</ul>
+<p>What developers should know:</p>
+<ul>
+<li><code>printer</code> and <code>copies</code> in the request are only the initial choice.</li>
+<li>The call returns at once with the status <code>previewing</code>. It does not wait for the user.</li>
+<li>The window appears on the computer that runs the engine, at most five at a time.</li>
+<li>The engine must run in the session of a signed-in user, not as a Windows service.</li>
+</ul>
+<h2 id="templates-without-files">Templates without files <a class="anchor" href="#templates-without-files" aria-label="Link to Templates without files">#</a></h2>
+<p><code>template</code> can also hold the template itself. The application sends the template and the data in one JSON message, with no file on the user&#39;s computer. This works over STDIO and HTTP, and for silent printing, previews, and <code>documents</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> request = {
+  <span class="hljs-attr">template</span>: {
+    <span class="hljs-attr">format</span>: <span class="hljs-string">&quot;pft&quot;</span>,
+    <span class="hljs-attr">version</span>: <span class="hljs-string">&quot;1.0.0&quot;</span>,
+    <span class="hljs-attr">metadata</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Label&quot;</span> },
+    <span class="hljs-attr">document</span>: { <span class="hljs-attr">width</span>: <span class="hljs-number">50000</span>, <span class="hljs-attr">height</span>: <span class="hljs-number">30000</span> },
+    <span class="hljs-attr">pages</span>: [
+      {
+        <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;p1&quot;</span>,
+        <span class="hljs-attr">elements</span>: [
+          { <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-attr">x</span>: <span class="hljs-number">2000</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">2000</span>, <span class="hljs-attr">width</span>: <span class="hljs-number">46000</span>, <span class="hljs-attr">height</span>: <span class="hljs-number">6000</span>, <span class="hljs-attr">value</span>: <span class="hljs-string">&quot;{{name}}&quot;</span> },
+          { <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;barcode&quot;</span>, <span class="hljs-attr">x</span>: <span class="hljs-number">2000</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">10000</span>, <span class="hljs-attr">width</span>: <span class="hljs-number">46000</span>, <span class="hljs-attr">height</span>: <span class="hljs-number">16000</span>, <span class="hljs-attr">format</span>: <span class="hljs-string">&quot;code128&quot;</span>, <span class="hljs-attr">value</span>: <span class="hljs-string">&quot;{{sku}}&quot;</span> },
+        ],
+      },
+    ],
+  },
+  <span class="hljs-attr">data</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Cotton Fabric&quot;</span>, <span class="hljs-attr">sku</span>: <span class="hljs-string">&quot;CTN-30S-01&quot;</span> },
+};
+
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">print</span>(request);</code></pre></div>
+<ul>
+<li><strong>Making the template:</strong> design it in the designer as usual, then save it. A <code>.pft</code> file without images is plain JSON that you can store in a database or in your code.</li>
+<li><strong>Templates with images</strong> are saved as a ZIP. Turn them into JSON with <code>template.load</code>, which returns <code>template</code> and <code>assets</code> (images as base64). Send both along with <code>data</code>.</li>
+<li><strong>Many labels:</strong> use <a href="#many-labels-in-one-job"><code>datasets</code></a>, so that the template and the logo are sent only once.</li>
+<li>One request can be at most 32 MB over HTTP and 64 MB over STDIO.</li>
+<li>Keep templates in one place, such as a server database, and give them version numbers. Do not copy them to many places in your code.</li>
+<li>Templates from outside are still validated. A template cannot run code or read files.</li>
+</ul>
+<h2 id="many-labels-in-one-job">Many labels in one job <a class="anchor" href="#many-labels-in-one-job" aria-label="Link to Many labels in one job">#</a></h2>
+<p>Replace <code>data</code> with <code>datasets</code>, one entry per label:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">print</span>({
+  <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;label&quot;</span>,
+  <span class="hljs-attr">datasets</span>: [
+    { <span class="hljs-attr">product</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Cotton Fabric&quot;</span>, <span class="hljs-attr">sku</span>: <span class="hljs-string">&quot;CTN-1&quot;</span>, <span class="hljs-attr">price</span>: <span class="hljs-number">45000</span>, <span class="hljs-attr">ean</span>: <span class="hljs-string">&quot;5901234123457&quot;</span> } },
+    { <span class="hljs-attr">product</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Linen Fabric&quot;</span>, <span class="hljs-attr">sku</span>: <span class="hljs-string">&quot;LNN-1&quot;</span>, <span class="hljs-attr">price</span>: <span class="hljs-number">60000</span>, <span class="hljs-attr">ean</span>: <span class="hljs-string">&quot;4006381333931&quot;</span> } },
+  ],
+  <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Name of the label printer&quot;</span>,
+});</code></pre></div>
+<ul>
+<li>At most 5,000 pages per job. <code>copies</code> repeats the whole sequence: 1-2-3, 1-2-3.</li>
+<li>If one entry is wrong, nothing is printed. The error message names <code>datasets[1]</code>, counted from 0.</li>
+<li>Send receipts as separate jobs, because their lengths differ.</li>
+</ul>
+<h2 id="several-templates-in-one-job">Several templates in one job <a class="anchor" href="#several-templates-in-one-job" aria-label="Link to Several templates in one job">#</a></h2>
+<p>Replace <code>template</code> and <code>data</code> with <code>documents</code>:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> request = {
+  <span class="hljs-attr">documents</span>: [
+    { <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;invoice&quot;</span>, <span class="hljs-attr">data</span>: invoiceData },
+    { <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;delivery-note&quot;</span>, <span class="hljs-attr">data</span>: deliveryData },
+    { <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;warranty&quot;</span>, <span class="hljs-attr">data</span>: warrantyData },
+  ],
+  <span class="hljs-attr">copies</span>: <span class="hljs-number">2</span>,
+  <span class="hljs-attr">job_name</span>: <span class="hljs-string">&quot;Order 1001&quot;</span>,
+};
+
+<span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">printWithPreview</span>(request); <span class="hljs-comment">// or engine.print(request)</span></code></pre></div>
+<ul>
+<li>Pages are printed in order, and copies stay together as sets: 1-2-3, 1-2-3.</li>
+<li>Paper size and orientation must be the same, and everything goes to one printer.</li>
+<li>If one document is wrong, nothing is printed. The error message names <code>documents[1]</code>, counted from 0.</li>
+<li><code>{{$page}}</code> and <code>{{$pages}}</code> count per template.</li>
+<li>At most 100 documents per job. For one template with many sets of data, use <code>datasets</code>.</li>
+</ul>
+<h2 id="following-the-job-status">Following the job status <a class="anchor" href="#following-the-job-status" aria-label="Link to Following the job status">#</a></h2>
+<div class="code"><pre tabindex="0"><code>previewing -&gt; queued -&gt; printing -&gt; spooled -&gt; completed</code></pre></div>
+<p>A job can also end as <code>failed</code> or <code>cancelled</code>. <code>previewing</code> only occurs with <code>print.preview</code>.</p>
+<ul>
+<li><strong>Desktop:</strong> listen for <code>print.progress</code> and <code>print.completed</code>. The second is sent exactly once for every ending, including failure and cancellation, so check <code>job.status</code>.</li>
+<li><strong>Browser:</strong> use <code>engine.events()</code>, or ask regularly with <code>engine.job(id)</code>:</li>
+</ul>
+<div class="code"><pre tabindex="0"><code><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">waitForJob</span>(<span class="hljs-params">engine, id</span>) {
+  <span class="hljs-keyword">for</span> (;;) {
+    <span class="hljs-keyword">const</span> job = <span class="hljs-keyword">await</span> engine.<span class="hljs-title function_">job</span>(id);
+    <span class="hljs-keyword">if</span> ([<span class="hljs-string">&quot;completed&quot;</span>, <span class="hljs-string">&quot;failed&quot;</span>, <span class="hljs-string">&quot;cancelled&quot;</span>].<span class="hljs-title function_">includes</span>(job.<span class="hljs-property">status</span>)) <span class="hljs-keyword">return</span> job;
+    <span class="hljs-keyword">await</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function">(<span class="hljs-params">resolve</span>) =&gt;</span> <span class="hljs-built_in">setTimeout</span>(resolve, <span class="hljs-number">500</span>));
+  }
+}</code></pre></div>
+<ul>
+<li><code>job.message</code> holds the reason for a failure or a printer problem, such as no paper.</li>
+<li><code>job.warnings</code> lists things to check, such as a different paper size.</li>
+<li><code>completed</code> means that the job left the Windows queue without an error. Windows cannot tell whether paper really came out, so do not treat it as proof of printing.</li>
+<li>To cancel: <code>print.cancel</code>, or <code>engine.cancel(id)</code> in the browser.</li>
+</ul>
+<h2 id="handling-errors">Handling errors <a class="anchor" href="#handling-errors" aria-label="Link to Handling errors">#</a></h2>
+<p>Errors in data and templates are refused at once, before anything is queued. Both example clients provide <code>error.message</code> and <code>error.data.kind</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>data_invalid</code></td>
+<td>Complete the data. The message names the element and the field</td>
+</tr>
+<tr>
+<td><code>template_not_found</code>, <code>template_invalid</code></td>
+<td>Check the name or contents of the template</td>
+</tr>
+<tr>
+<td><code>printer_not_found</code></td>
+<td>Ask the user to choose another printer</td>
+</tr>
+<tr>
+<td><code>printer_unavailable</code></td>
+<td>The printer is offline, the queue is full, or too many preview windows are open</td>
+</tr>
+<tr>
+<td><code>forbidden</code></td>
+<td>The browser tried to use a file path</td>
+</tr>
+</tbody></table></div>
+<p>The full list is in the <a href="api.html#errors">API</a>.</p>
+</main>
+</div>
+</body>
+</html>

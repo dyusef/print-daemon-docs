@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting - Print Engine</title>
+<meta name="description" content="Find your error message or symptom, then follow the steps.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/search-index.en.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="en">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Search the documentation" aria-label="Search the documentation" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="../troubleshooting.html" lang="id" hreflang="id" data-language="id">Bahasa Indonesia</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Contents</summary><nav aria-label="Documentation"><ul><li><a href="integration-guide.html">Integration</a></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Template format</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a><ul><li><a href="#printed-result">Printed result</a></li><li><a href="#data-and-templates">Data and templates</a></li><li><a href="#printers">Printers</a></li><li><a href="#preview-window">Preview window</a></li><li><a href="#connecting-from-a-browser">Connecting from a browser</a></li><li><a href="#designer">Designer</a></li><li><a href="#reporting-a-problem">Reporting a problem</a></li></ul></li>
+<li><a href="files.html">Example files</a></li>
+<li><a href="download.html">Download</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Troubleshooting</h1>
+<p>Look for your message or symptom below.</p>
+<h2 id="printed-result">Printed result <a class="anchor" href="#printed-result" aria-label="Link to Printed result">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptom or message</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>the printer uses ... mm paper instead of ... mm</code></td>
+<td>The driver does not support the paper size of the template</td>
+<td>Create that size in the Windows printer settings, or match the template to paper that is available</td>
+</tr>
+<tr>
+<td>The edges are cut off</td>
+<td>The printer cannot print up to the edge of the paper</td>
+<td>Move elements away from the edge. <code>printer.getCapabilities</code> tells the printable area</td>
+</tr>
+<tr>
+<td>Text is cut off</td>
+<td>The box of the element is too small</td>
+<td>Increase <strong>Width</strong> or <strong>Height</strong>. Table cells hold a single line</td>
+</tr>
+<tr>
+<td>Different font, <code>font &quot;...&quot; is not installed</code></td>
+<td>The font is missing on the computer that prints</td>
+<td>Install the font, or use a common one such as Arial</td>
+</tr>
+<tr>
+<td>Barcodes are hard to scan</td>
+<td>The code is too small or the printer is not sharp enough</td>
+<td>Enlarge the barcode and leave empty space around it. Do not test by photographing the screen; scan the printed result</td>
+</tr>
+<tr>
+<td><code>element &quot;...&quot; is too small: ... modules do not fit</code></td>
+<td>The box of the barcode or QR code is too small for its contents</td>
+<td>Enlarge the element, or shorten the contents</td>
+</tr>
+<tr>
+<td><code>&quot;...&quot; cannot be encoded as ...</code></td>
+<td>The contents do not suit the barcode format, such as letters in EAN-13</td>
+<td>Correct the contents, or use Code 128</td>
+</tr>
+<tr>
+<td>No paper came out, but the status is <code>completed</code></td>
+<td>Windows only knows that the job left its queue</td>
+<td>Check the printer: paper, cover, and error lights</td>
+</tr>
+</tbody></table></div>
+<h2 id="data-and-templates">Data and templates <a class="anchor" href="#data-and-templates" aria-label="Link to Data and templates">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptom or message</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>data field &quot;...&quot; was not provided</code></td>
+<td>Data used by the template was not sent</td>
+<td>Send the data, or write <code>{{name | default:-}}</code></td>
+</tr>
+<tr>
+<td>A table column fails although the data exists</td>
+<td>The column says <code>{{items.name}}</code></td>
+<td>Inside a table, write just <code>{{name}}</code></td>
+</tr>
+<tr>
+<td><code>total width ... exceeds the table width</code></td>
+<td>The columns together are wider than the table</td>
+<td>Make the columns narrower or the table wider</td>
+</tr>
+<tr>
+<td><code>must fit the header and at least one row</code></td>
+<td>The table box is too short</td>
+<td>Make the table taller</td>
+</tr>
+<tr>
+<td><code>requires exactly one page</code></td>
+<td>Receipt mode is used in a template with several pages</td>
+<td>Turn off <strong>Paper length follows the content</strong>, or keep a single page</td>
+</tr>
+<tr>
+<td><code>all documents of a job must use the same paper</code></td>
+<td>Templates in <code>documents</code> have different paper sizes, or receipts in <code>datasets</code> have different lengths</td>
+<td>Use the same size, or send separate jobs</td>
+</tr>
+<tr>
+<td><code>template &quot;...&quot; was not found</code></td>
+<td>The template is not in the store folder</td>
+<td>Copy the <code>.pft</code> file to <code>%LOCALAPPDATA%\print-engine\templates</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="printers">Printers <a class="anchor" href="#printers" aria-label="Link to Printers">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptom or message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>printer &quot;...&quot; was not found</code></td>
+<td>The name must match the one in Windows exactly. <code>printer.list</code> shows the names</td>
+</tr>
+<tr>
+<td><code>printer &quot;...&quot; is offline or not available</code></td>
+<td>Turn the printer on, check the cable or network, and make sure &quot;Use Printer Offline&quot; is not active</td>
+</tr>
+<tr>
+<td><code>printer &quot;...&quot; writes to a file: output_file is required</code></td>
+<td>PDF printers need <code>output_file</code> with <code>print.submit</code>. From a browser, use <code>print.preview</code>, which asks where to save the file</td>
+</tr>
+<tr>
+<td><code>there is no default printer</code></td>
+<td>Send <code>printer</code>, or set a default printer in Windows</td>
+</tr>
+<tr>
+<td><code>printer is out of paper</code>, <code>printer needs attention</code></td>
+<td>Fix it at the printer. Windows continues the job</td>
+</tr>
+</tbody></table></div>
+<h3 id="dot-matrix-receipt-printers-epson-tm-u220">Dot matrix receipt printers (Epson TM-U220) <a class="anchor" href="#dot-matrix-receipt-printers-epson-tm-u220" aria-label="Link to Dot matrix receipt printers (Epson TM-U220)">#</a></h3>
+<p>Not yet tested on the real printer. It is a 9-pin printer for 58, 70, or 76 mm paper, not an 80 mm thermal printer.</p>
+<ul>
+<li>Start from the <code>receipt-76</code> example, or the <strong>Receipt 76 mm</strong> preset in the designer, and keep contents away from the edges. 80 mm is too wide.</li>
+<li>The resolution is low. Use text of at least 9 pt, fairly thick lines, and a simple black and white logo.</li>
+<li>Avoid barcodes and QR codes, or test them with a scanner first.</li>
+<li>Automatic cutting is set in the printer driver preferences in Windows. The engine uses the default settings of the driver and sends no cut command itself. Make sure that your model has a cutter.</li>
+<li>Send each receipt as its own job.</li>
+</ul>
+<h2 id="preview-window">Preview window <a class="anchor" href="#preview-window" aria-label="Link to Preview window">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptom or message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The window does not receive the keyboard</td>
+<td>Click the window first. Windows may withhold the focus while another program is active</td>
+</tr>
+<tr>
+<td>The window does not appear on your computer</td>
+<td>The window appears on the computer that runs the engine</td>
+</tr>
+<tr>
+<td><code>a preview window needs a signed-in desktop</code></td>
+<td>Run the engine in a user session, not as a Windows service</td>
+</tr>
+<tr>
+<td><code>too many preview windows are open</code></td>
+<td>Close some of them; at most five are allowed</td>
+</tr>
+</tbody></table></div>
+<h2 id="connecting-from-a-browser">Connecting from a browser <a class="anchor" href="#connecting-from-a-browser" aria-label="Link to Connecting from a browser">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No connection</td>
+<td>The engine is not running, or the port is different</td>
+<td>Run <code>print-engine.exe --http</code></td>
+</tr>
+<tr>
+<td>401</td>
+<td>The token is wrong or missing</td>
+<td>Get the token from <code>%LOCALAPPDATA%\print-engine\token</code></td>
+</tr>
+<tr>
+<td>403, <code>this Origin is not allowed</code></td>
+<td>The address of the web application is not registered</td>
+<td>Add <code>--allow-origin https://your-address</code>, exactly the same including <code>https</code> and the port</td>
+</tr>
+<tr>
+<td>403, <code>is not available to network clients</code></td>
+<td>The browser sent a file path</td>
+<td>Use the name of a template in the store</td>
+</tr>
+<tr>
+<td>421, <code>unknown Host header</code></td>
+<td>The engine was called by an unknown name</td>
+<td>Use <code>127.0.0.1</code>, or add <code>--allow-host</code></td>
+</tr>
+<tr>
+<td>Blocked by the browser</td>
+<td>Local network permission was denied, or the page does not use HTTPS</td>
+<td>Allow access in the site settings, and use HTTPS</td>
+</tr>
+</tbody></table></div>
+<p>Do not turn off the token or Origin checks to work around these problems. Without them, any website could print on the user&#39;s computer.</p>
+<h2 id="designer">Designer <a class="anchor" href="#designer" aria-label="Link to Designer">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The picture of the paper no longer changes</td>
+<td>Read the red message at the bottom; usually a barcode has wrong contents or is too small. Fix the element it names</td>
+</tr>
+<tr>
+<td>A table is empty in <strong>Design</strong></td>
+<td>This is normal. Rows only appear in <strong>Preview</strong></td>
+</tr>
+<tr>
+<td>The <strong>Add page</strong> button is disabled</td>
+<td>Receipt mode allows only one page</td>
+</tr>
+<tr>
+<td><code>the image file is larger than 20 MB</code></td>
+<td>Make the image smaller first</td>
+</tr>
+</tbody></table></div>
+<h2 id="reporting-a-problem">Reporting a problem <a class="anchor" href="#reporting-a-problem" aria-label="Link to Reporting a problem">#</a></h2>
+<p>Include:</p>
+<ol>
+<li>The full error message, and the <code>status</code>, <code>message</code>, and <code>warnings</code> of the job.</li>
+<li>The name and model of the printer, and the size of the loaded paper.</li>
+<li>The template file and sample data, without real customer data.</li>
+<li>The result of printing to Microsoft Print to PDF. If the PDF is right but the paper is wrong, the problem is in the printer or its driver.</li>
+</ol>
+<p>Never include the HTTP token.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Engine - cetak struk, label, dan invoice dari JSON</title>
+<meta name="description" content="Print engine Windows untuk Electron, Tauri, dan website. Kirim template dan data JSON, langsung tercetak.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script>
+(() => {
+  let language = null;
+  try { language = localStorage.getItem('language'); } catch {}
+  language ??= /^(id|ms|jv|su)\b/i.test(navigator.language) ? 'id' : 'en';
+  if (language === 'en') location.replace('en/index.html');
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/index.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<main id="content" class="home"><section class="hero">
+  <div class="intro">
+    <h1>Kirim JSON, keluar struk.</h1>
+    <p>Print engine Windows untuk Electron, Tauri, dan website. Template dibuat sekali di designer, lalu aplikasi Anda cukup mengirim datanya.</p>
+    <p class="actions"><a class="button" href="integration-guide.html">Mulai integrasi</a> <a href="designer-guide.html">Buat template</a> <a href="download.html">Unduh program</a></p>
+  </div>
+  <div class="demo">
+    <figure class="request">
+      <figcaption>Yang dikirim aplikasi</figcaption>
+      <pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;template&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;receipt-76&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;printer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;EPSON TM-U220&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;number&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TRX-000123&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;shop&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Toko Contoh&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;address&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Jl. Contoh No. 1, Bandung&quot;</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;items&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Product A&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;qty&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Product B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;qty&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Product C&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;qty&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">45000</span> <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">85000</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+    </figure>
+    <figure class="paper">
+      <figcaption>Yang tercetak, kertas 76 mm</figcaption>
+      <div class="ruler" aria-hidden="true"></div>
+      <img src="assets/receipt.png" width="598" height="610" alt="Struk Toko Contoh dengan tiga produk dan total Rp 85.000">
+    </figure>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <h2>Seribu label, satu kali kirim</h2>
+    <p>Template dan logo cukup dikirim sekali. Isi <code>datasets</code> dengan data tiap label, maksimum 5.000 halaman per job. Kalau satu data salah, tidak ada yang tercetak, dan pesan error menyebut data yang mana.</p>
+    <p><a href="integration-guide.html#banyak-label-dalam-satu-job">Cara mencetak banyak label</a></p>
+  </div>
+  <img class="label" src="assets/label.png" width="787" height="394" loading="lazy" alt="Label produk 100 x 50 mm dengan nama, harga, dan dua barcode">
+</section>
+
+<section class="split wide">
+  <div>
+    <h2>Template dibuat dengan melihat hasilnya</h2>
+    <p>Designer menampilkan gambar dari engine yang sama dengan yang mencetak. Pasang teks, tabel, logo, barcode, dan QR, lalu coba dengan data contoh.</p>
+    <p><a href="designer-guide.html">Panduan designer</a></p>
+  </div>
+  <a class="shot" href="images/designer-design.png"><img src="images/designer-design.png" loading="lazy" alt="Designer dengan template invoice"></a>
+</section>
+
+<section>
+  <h2>Pilih cara menghubungkan</h2>
+  <div class="table"><table>
+    <thead><tr><th>Aplikasi</th><th>Jalankan</th><th>Mulai dari</th></tr></thead>
+    <tbody>
+      <tr><td>Electron, Tauri, Node.js</td><td><code>print-engine.exe --stdio</code></td><td><a href="integration-guide.html#desktop-cetak-pertama">Desktop: cetak pertama</a></td></tr>
+      <tr><td>Website di dalam Electron</td><td><code>print-engine.exe --stdio --restricted</code></td><td><a href="integration-guide.html#website-di-dalam-electron">Jembatan IPC</a></td></tr>
+      <tr><td>Website di browser</td><td><code>print-engine.exe --http</code></td><td><a href="integration-guide.html#browser-persiapan">Browser: persiapan</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Dokumentasi</h2>
+  <ul class="pages">
+<li><a href="integration-guide.html">Integrasi</a><p>Mencetak dari Electron, Tauri, atau website.</p></li>
+<li><a href="designer-guide.html">Designer</a><p>Membuat template secara visual dan mengisinya dengan data contoh.</p></li>
+<li><a href="template-format.html">Format template</a><p>Isi file .pft: element, data binding, dan tabel.</p></li>
+<li><a href="api.html">API</a><p>Semua method, parameter, status job, dan error.</p></li>
+<li><a href="troubleshooting.html">Pemecahan masalah</a><p>Cari pesan error atau gejala, lalu ikuti langkahnya.</p></li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

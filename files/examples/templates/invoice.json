@@ -1,0 +1,52 @@
+{
+  "format": "pft",
+  "version": "1.0.0",
+  "metadata": { "name": "Invoice Template", "description": "Basic invoice layout" },
+  "document": {
+    "width": 210000,
+    "height": 297000,
+    "unit": "um",
+    "orientation": "portrait",
+    "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 10000 }
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "elements": [
+        { "id": "title", "type": "text", "x": 10000, "y": 10000, "width": 100000, "height": 12000,
+          "value": "INVOICE", "font": { "family": "Arial", "size": 24, "bold": true }, "color": "#1F3A5F" },
+        { "id": "number-barcode", "type": "barcode", "x": 130000, "y": 10000, "width": 70000, "height": 18000,
+          "format": "code128", "value": "{{invoice.number}}", "font": { "family": "Arial", "size": 8 } },
+        { "id": "separator", "type": "line", "x": 10000, "y": 32000, "width": 190000, "height": 0,
+          "stroke": { "width": 500, "color": "#1F3A5F" } },
+        { "id": "customer", "type": "text", "x": 10000, "y": 37000, "width": 110000, "height": 18000,
+          "value": "Customer: {{customer.name}}\n{{customer.address | default:}}", "font": { "family": "Arial", "size": 10 } },
+        { "id": "date", "type": "text", "x": 130000, "y": 37000, "width": 70000, "height": 6000,
+          "value": "Date: {{invoice.date}}", "align": "right" },
+        { "id": "items", "type": "table", "x": 10000, "y": 60000, "width": 190000, "height": 168000,
+          "rows": "items", "row_height": 8000, "header_height": 9000,
+          "header_fill": "#DCE6F1", "border": { "width": 200, "color": "#8899AA" },
+          "columns": [
+            { "header": "No", "width": 12000, "value": "{{$index}}", "align": "center" },
+            { "header": "Item", "width": 93000, "value": "{{name}}" },
+            { "header": "Qty", "width": 20000, "value": "{{qty}}", "align": "right" },
+            { "header": "Price", "width": 32000, "value": "{{price | number:id}}", "align": "right" },
+            { "header": "Total", "width": 33000, "value": "{{total | number:id}}", "align": "right" }
+          ] },
+        { "id": "total-box", "type": "rectangle", "x": 130000, "y": 235000, "width": 70000, "height": 12000,
+          "fill": "#1F3A5F", "radius": 2000, "show_on": "last" },
+        { "id": "total", "type": "text", "x": 133000, "y": 235000, "width": 64000, "height": 12000,
+          "value": "TOTAL  Rp {{invoice.total | number:id}}", "color": "#FFFFFF", "align": "right",
+          "vertical_align": "middle", "font": { "family": "Arial", "size": 12, "bold": true }, "show_on": "last" },
+        { "id": "paid", "type": "text", "x": 25000, "y": 236000, "width": 60000, "height": 20000,
+          "value": "PAID", "rotation": -15, "color": "#C0392B", "align": "center", "vertical_align": "middle",
+          "font": { "family": "Arial", "size": 36, "bold": true }, "show_on": "last",
+          "visible_if": { "path": "invoice.paid", "op": "eq", "value": true } },
+        { "id": "qr", "type": "qr_code", "x": 172000, "y": 252000, "width": 28000, "height": 28000,
+          "value": "{{invoice.number}}", "show_on": "last" },
+        { "id": "page-number", "type": "text", "x": 10000, "y": 282000, "width": 190000, "height": 5000,
+          "value": "Page {{$page}} of {{$pages}}", "align": "center", "font": { "family": "Arial", "size": 8 }, "color": "#666666" }
+      ]
+    }
+  ]
+}

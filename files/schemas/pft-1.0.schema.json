@@ -1,0 +1,729 @@
+{
+  "$defs": {
+    "Align": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "type": "string"
+    },
+    "BarcodeElement": {
+      "properties": {
+        "font": {
+          "$ref": "#/$defs/Font",
+          "default": {
+            "bold": false,
+            "family": "Arial",
+            "italic": false,
+            "size": 10.0,
+            "underline": false
+          }
+        },
+        "format": {
+          "$ref": "#/$defs/BarcodeFormat",
+          "default": "code128"
+        },
+        "show_text": {
+          "default": true,
+          "description": "Prints the value below the bars.",
+          "type": "boolean"
+        },
+        "value": {
+          "description": "May contain placeholders.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "BarcodeFormat": {
+      "enum": [
+        "code128",
+        "code39",
+        "ean13",
+        "ean8",
+        "upc_a",
+        "itf"
+      ],
+      "type": "string"
+    },
+    "Color": {
+      "description": "`#RRGGBB`.",
+      "type": "string"
+    },
+    "Condition": {
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/ConditionOp",
+          "default": "truthy"
+        },
+        "path": {
+          "description": "Data path such as `customer.is_member`.",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "description": "Operand of `eq`, `ne`, `gt` and `lt`."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "ConditionOp": {
+      "oneOf": [
+        {
+          "enum": [
+            "falsy",
+            "eq",
+            "ne",
+            "gt",
+            "lt"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "truthy",
+          "description": "Present and not null, false, zero, or an empty string, list or object.",
+          "type": "string"
+        }
+      ]
+    },
+    "Document": {
+      "properties": {
+        "auto_height": {
+          "description": "Receipt mode: tables take the height their rows need, elements below\nthem move along, and the paper length follows the content.",
+          "type": "boolean"
+        },
+        "height": {
+          "description": "Paper height in micrometres, before `orientation` is applied.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "margins": {
+          "$ref": "#/$defs/Margins",
+          "default": {
+            "bottom": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0
+          }
+        },
+        "orientation": {
+          "$ref": "#/$defs/Orientation",
+          "default": "portrait",
+          "description": "`landscape` turns the paper: the layout area becomes height x width."
+        },
+        "unit": {
+          "default": "um",
+          "description": "Always `um`.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Paper width in micrometres, before `orientation` is applied.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "Element": {
+      "description": "One object on a page. Positions and sizes are in micrometres.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TextElement",
+          "properties": {
+            "type": {
+              "const": "text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/ImageElement",
+          "properties": {
+            "type": {
+              "const": "image",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/RectangleElement",
+          "properties": {
+            "type": {
+              "const": "rectangle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/LineElement",
+          "description": "Runs from the top-left to the bottom-right corner of the element box.",
+          "properties": {
+            "type": {
+              "const": "line",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/BarcodeElement",
+          "properties": {
+            "type": {
+              "const": "barcode",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/QrCodeElement",
+          "properties": {
+            "type": {
+              "const": "qr_code",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/TableElement",
+          "properties": {
+            "type": {
+              "const": "table",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ],
+      "properties": {
+        "group": {
+          "description": "Elements of a page with the same group are selected and moved together\nin the designer. Has no effect on the output.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "height": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rotation": {
+          "description": "Clockwise degrees around the centre of the element.",
+          "format": "double",
+          "type": "number"
+        },
+        "show_on": {
+          "$ref": "#/$defs/ShowOn",
+          "description": "Which pages show this element when a table continues on extra pages."
+        },
+        "visible_if": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Draws the element only when the condition holds."
+        },
+        "width": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "x": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "y": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "ErrorCorrection": {
+      "enum": [
+        "L",
+        "M",
+        "Q",
+        "H"
+      ],
+      "type": "string"
+    },
+    "Font": {
+      "properties": {
+        "bold": {
+          "default": false,
+          "type": "boolean"
+        },
+        "family": {
+          "default": "Arial",
+          "type": "string"
+        },
+        "italic": {
+          "default": false,
+          "type": "boolean"
+        },
+        "size": {
+          "default": 10.0,
+          "description": "Size in points.",
+          "format": "double",
+          "type": "number"
+        },
+        "underline": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ImageElement": {
+      "properties": {
+        "fit": {
+          "$ref": "#/$defs/ImageFit",
+          "default": "contain"
+        },
+        "source": {
+          "description": "`assets/<file>` inside the package, or a `data:image/...;base64,` URI.\nFile paths and URLs are rejected. May contain placeholders.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "ImageFit": {
+      "oneOf": [
+        {
+          "const": "contain",
+          "description": "Keep the aspect ratio, show the whole image.",
+          "type": "string"
+        },
+        {
+          "const": "cover",
+          "description": "Keep the aspect ratio, fill the box and crop the rest.",
+          "type": "string"
+        },
+        {
+          "const": "fill",
+          "description": "Stretch to the box.",
+          "type": "string"
+        }
+      ]
+    },
+    "LineElement": {
+      "properties": {
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "default": {
+            "color": "#000000",
+            "style": "solid",
+            "width": 250
+          }
+        }
+      },
+      "type": "object"
+    },
+    "LineStyle": {
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted"
+      ],
+      "type": "string"
+    },
+    "Margins": {
+      "description": "Design guides. Elements may be placed outside the margins.",
+      "properties": {
+        "bottom": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "left": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "right": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "top": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "type": "object"
+    },
+    "Metadata": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "Orientation": {
+      "enum": [
+        "portrait",
+        "landscape"
+      ],
+      "type": "string"
+    },
+    "Page": {
+      "properties": {
+        "elements": {
+          "default": [],
+          "description": "Drawn in order: later elements cover earlier ones.",
+          "items": {
+            "$ref": "#/$defs/Element"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "QrCodeElement": {
+      "properties": {
+        "error_correction": {
+          "$ref": "#/$defs/ErrorCorrection",
+          "default": "M"
+        },
+        "value": {
+          "description": "May contain placeholders.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "RectangleElement": {
+      "properties": {
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stroke"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Drawn inside the element box."
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "default": 0,
+          "description": "Corner radius in micrometres.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ShowOn": {
+      "enum": [
+        "all",
+        "first",
+        "last"
+      ],
+      "type": "string"
+    },
+    "Stroke": {
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Color",
+          "default": "#000000"
+        },
+        "style": {
+          "$ref": "#/$defs/LineStyle",
+          "default": "solid"
+        },
+        "width": {
+          "default": 250,
+          "description": "Micrometres. Always at least one device pixel when drawn.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "TableColumn": {
+      "properties": {
+        "align": {
+          "$ref": "#/$defs/Align",
+          "default": "left"
+        },
+        "header": {
+          "default": "",
+          "type": "string"
+        },
+        "value": {
+          "description": "Placeholders look in the row first, then in the root data.",
+          "type": "string"
+        },
+        "width": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "value"
+      ],
+      "type": "object"
+    },
+    "TableElement": {
+      "description": "Repeats one row per item of a data list. Rows that do not fit in the element\nheight continue on extra pages (or extend the paper with `auto_height`).",
+      "properties": {
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stroke"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Grid lines. `null` draws no grid."
+        },
+        "cell_padding": {
+          "default": 1000,
+          "format": "int32",
+          "type": "integer"
+        },
+        "color": {
+          "$ref": "#/$defs/Color",
+          "default": "#000000"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/TableColumn"
+          },
+          "type": "array"
+        },
+        "font": {
+          "$ref": "#/$defs/Font",
+          "default": {
+            "bold": false,
+            "family": "Arial",
+            "italic": false,
+            "size": 10.0,
+            "underline": false
+          }
+        },
+        "header_fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "header_font": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Font"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Defaults to the bold version of `font`."
+        },
+        "header_height": {
+          "default": 0,
+          "description": "Zero hides the header.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "row_height": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "Data path of the list, e.g. `items`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "columns",
+        "row_height"
+      ],
+      "type": "object"
+    },
+    "TextElement": {
+      "properties": {
+        "align": {
+          "$ref": "#/$defs/Align",
+          "default": "left"
+        },
+        "color": {
+          "$ref": "#/$defs/Color",
+          "default": "#000000"
+        },
+        "font": {
+          "$ref": "#/$defs/Font",
+          "default": {
+            "bold": false,
+            "family": "Arial",
+            "italic": false,
+            "size": 10.0,
+            "underline": false
+          }
+        },
+        "line_height": {
+          "default": 1.0,
+          "description": "Multiplier of the natural line height of the font.",
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "description": "May contain placeholders such as `{{customer.name}}`.",
+          "type": "string"
+        },
+        "vertical_align": {
+          "$ref": "#/$defs/VerticalAlign",
+          "default": "top"
+        },
+        "wrap": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "VerticalAlign": {
+      "enum": [
+        "top",
+        "middle",
+        "bottom"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Root of a `.pft` template.",
+  "properties": {
+    "document": {
+      "$ref": "#/$defs/Document"
+    },
+    "format": {
+      "description": "Always `pft`.",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "type": "array"
+    },
+    "version": {
+      "description": "Semantic version of the format. The engine accepts major version 1.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "metadata",
+    "document",
+    "pages"
+  ],
+  "title": "Template",
+  "type": "object"
+}

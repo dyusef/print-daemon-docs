@@ -1,0 +1,23 @@
+{
+  "format": "pft",
+  "version": "1.0.0",
+  "metadata": { "name": "Product label 100 x 50 mm" },
+  "document": { "width": 100000, "height": 50000, "unit": "um" },
+  "pages": [
+    {
+      "id": "page-1",
+      "elements": [
+        { "id": "frame", "type": "rectangle", "x": 2000, "y": 2000, "width": 96000, "height": 46000,
+          "border": { "width": 400 }, "radius": 3000 },
+        { "id": "name", "type": "text", "x": 5000, "y": 5000, "width": 60000, "height": 14000,
+          "value": "{{product.name}}", "font": { "family": "Arial", "size": 14, "bold": true } },
+        { "id": "price", "type": "text", "x": 5000, "y": 38000, "width": 60000, "height": 8000,
+          "value": "Rp {{product.price | number:id}}", "font": { "family": "Arial", "size": 14 } },
+        { "id": "ean", "type": "barcode", "x": 5000, "y": 20000, "width": 55000, "height": 17000,
+          "format": "ean13", "value": "{{product.ean}}", "font": { "family": "Arial", "size": 8 } },
+        { "id": "side", "type": "barcode", "x": 64000, "y": 17000, "width": 40000, "height": 16000, "rotation": 90,
+          "format": "code128", "value": "{{product.sku}}", "font": { "family": "Arial", "size": 7 } }
+      ]
+    }
+  ]
+}

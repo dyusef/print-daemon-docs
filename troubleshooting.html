@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemecahan masalah - Print Engine</title>
+<meta name="description" content="Cari pesan error atau gejala, lalu ikuti langkahnya.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/troubleshooting.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html">Integrasi</a></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Format template</a></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html" aria-current="page">Pemecahan masalah</a><ul><li><a href="#hasil-cetak">Hasil cetak</a></li><li><a href="#data-dan-template">Data dan template</a></li><li><a href="#printer">Printer</a></li><li><a href="#window-preview">Window preview</a></li><li><a href="#koneksi-dari-browser">Koneksi dari browser</a></li><li><a href="#designer">Designer</a></li><li><a href="#melaporkan-masalah">Melaporkan masalah</a></li></ul></li>
+<li><a href="files.html">File contoh</a></li>
+<li><a href="download.html">Unduh</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Pemecahan masalah</h1>
+<p>Cari pesan atau gejalanya di bawah. Pesan program ditulis dalam bahasa Inggris, sama seperti di layar.</p>
+<h2 id="hasil-cetak">Hasil cetak <a class="anchor" href="#hasil-cetak" aria-label="Link ke Hasil cetak">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gejala atau pesan</th>
+<th>Penyebab</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>the printer uses ... mm paper instead of ... mm</code></td>
+<td>Driver tidak mendukung ukuran kertas template</td>
+<td>Buat ukuran itu di pengaturan printer Windows, atau samakan ukuran template dengan kertas yang tersedia</td>
+</tr>
+<tr>
+<td>Tepi hasil terpotong</td>
+<td>Printer tidak bisa mencetak sampai tepi kertas</td>
+<td>Jauhkan element dari tepi. Area cetak printer ada di <code>printer.getCapabilities</code></td>
+</tr>
+<tr>
+<td>Teks terpotong</td>
+<td>Kotak element terlalu kecil</td>
+<td>Perbesar <strong>Width</strong> atau <strong>Height</strong>. Isi sel tabel hanya satu baris</td>
+</tr>
+<tr>
+<td>Font berbeda, <code>font &quot;...&quot; is not installed</code></td>
+<td>Font tidak ada di komputer yang mencetak</td>
+<td>Pasang font itu, atau pakai font umum seperti Arial</td>
+</tr>
+<tr>
+<td>Barcode sulit dipindai</td>
+<td>Kode terlalu kecil atau printer kurang tajam</td>
+<td>Perbesar barcode dan sisakan ruang kosong di sekitarnya. Jangan memotret layar untuk menguji; pindai hasil cetak</td>
+</tr>
+<tr>
+<td><code>element &quot;...&quot; is too small: ... modules do not fit</code></td>
+<td>Kotak barcode atau QR terlalu kecil untuk isinya</td>
+<td>Perbesar element, atau pendekkan isinya</td>
+</tr>
+<tr>
+<td><code>&quot;...&quot; cannot be encoded as ...</code></td>
+<td>Isi tidak cocok dengan format barcode, misalnya huruf di EAN-13</td>
+<td>Perbaiki isinya, atau pakai Code 128</td>
+</tr>
+<tr>
+<td>Kertas tidak keluar tetapi status <code>completed</code></td>
+<td>Windows hanya tahu bahwa job keluar dari antreannya</td>
+<td>Periksa printernya: kertas, tutup, dan lampu error</td>
+</tr>
+</tbody></table></div>
+<h2 id="data-dan-template">Data dan template <a class="anchor" href="#data-dan-template" aria-label="Link ke Data dan template">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gejala atau pesan</th>
+<th>Penyebab</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>data field &quot;...&quot; was not provided</code></td>
+<td>Data yang dipakai template tidak dikirim</td>
+<td>Kirim datanya, atau tulis <code>{{nama | default:-}}</code></td>
+</tr>
+<tr>
+<td>Kolom tabel error padahal datanya ada</td>
+<td>Kolom ditulis <code>{{items.name}}</code></td>
+<td>Di dalam tabel cukup <code>{{name}}</code></td>
+</tr>
+<tr>
+<td><code>total width ... exceeds the table width</code></td>
+<td>Jumlah lebar kolom melebihi tabel</td>
+<td>Kecilkan kolom atau lebarkan tabel</td>
+</tr>
+<tr>
+<td><code>must fit the header and at least one row</code></td>
+<td>Kotak tabel terlalu pendek</td>
+<td>Tinggikan tabel</td>
+</tr>
+<tr>
+<td><code>requires exactly one page</code></td>
+<td>Mode receipt dipakai pada template beberapa halaman</td>
+<td>Matikan <strong>Paper length follows the content</strong>, atau sisakan satu halaman</td>
+</tr>
+<tr>
+<td><code>all documents of a job must use the same paper</code></td>
+<td>Template dalam <code>documents</code> berbeda ukuran kertas, atau struk dalam <code>datasets</code> berbeda panjang</td>
+<td>Samakan ukurannya, atau kirim sebagai job terpisah</td>
+</tr>
+<tr>
+<td><code>template &quot;...&quot; was not found</code></td>
+<td>Template tidak ada di folder store</td>
+<td>Salin file <code>.pft</code> ke <code>%LOCALAPPDATA%\print-engine\templates</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="printer">Printer <a class="anchor" href="#printer" aria-label="Link ke Printer">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gejala atau pesan</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>printer &quot;...&quot; was not found</code></td>
+<td>Nama harus sama persis dengan yang di Windows. Lihat daftarnya dengan <code>printer.list</code></td>
+</tr>
+<tr>
+<td><code>printer &quot;...&quot; is offline or not available</code></td>
+<td>Nyalakan printer, periksa kabel atau jaringan, dan pastikan &quot;Use Printer Offline&quot; tidak aktif</td>
+</tr>
+<tr>
+<td><code>printer &quot;...&quot; writes to a file: output_file is required</code></td>
+<td>Printer PDF memerlukan <code>output_file</code> pada <code>print.submit</code>. Dari browser, pakai <code>print.preview</code>, yang menanyakan lokasi file</td>
+</tr>
+<tr>
+<td><code>there is no default printer</code></td>
+<td>Kirim <code>printer</code>, atau atur printer default di Windows</td>
+</tr>
+<tr>
+<td><code>printer is out of paper</code>, <code>printer needs attention</code></td>
+<td>Tangani di printernya. Job dilanjutkan oleh Windows</td>
+</tr>
+</tbody></table></div>
+<h3 id="printer-struk-dot-matrix-epson-tm-u220">Printer struk dot matrix (Epson TM-U220) <a class="anchor" href="#printer-struk-dot-matrix-epson-tm-u220" aria-label="Link ke Printer struk dot matrix (Epson TM-U220)">#</a></h3>
+<p>Belum diuji pada printer aslinya. Printer ini 9-pin dengan kertas 58, 70, atau 76 mm, bukan thermal 80 mm.</p>
+<ul>
+<li>Mulai dari contoh <code>receipt-76</code>, atau preset <strong>Receipt 76 mm</strong> di designer, dan jauhkan isi dari tepi. Ukuran 80 mm terlalu lebar.</li>
+<li>Resolusinya rendah. Pakai teks minimal 9 pt, garis yang cukup tebal, dan logo hitam putih yang sederhana.</li>
+<li>Hindari barcode dan QR, atau uji dulu dengan scanner.</li>
+<li>Potong otomatis diatur di preferensi driver printer di Windows. Engine memakai pengaturan default driver dan tidak mengirim perintah potong sendiri. Pastikan modelnya punya pemotong.</li>
+<li>Kirim setiap struk sebagai satu job.</li>
+</ul>
+<h2 id="window-preview">Window preview <a class="anchor" href="#window-preview" aria-label="Link ke Window preview">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gejala atau pesan</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Window tidak menerima keyboard</td>
+<td>Klik window-nya dulu. Windows bisa menahan fokus bila program lain sedang aktif</td>
+</tr>
+<tr>
+<td>Window tidak muncul di komputer Anda</td>
+<td>Window muncul di komputer yang menjalankan engine</td>
+</tr>
+<tr>
+<td><code>a preview window needs a signed-in desktop</code></td>
+<td>Jalankan engine di sesi pengguna, bukan sebagai Windows service</td>
+</tr>
+<tr>
+<td><code>too many preview windows are open</code></td>
+<td>Tutup sebagian; maksimum lima</td>
+</tr>
+</tbody></table></div>
+<h2 id="koneksi-dari-browser">Koneksi dari browser <a class="anchor" href="#koneksi-dari-browser" aria-label="Link ke Koneksi dari browser">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Penyebab</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tidak tersambung</td>
+<td>Engine tidak berjalan, atau port berbeda</td>
+<td>Jalankan <code>print-engine.exe --http</code></td>
+</tr>
+<tr>
+<td>401</td>
+<td>Token salah atau tidak dikirim</td>
+<td>Ambil token dari <code>%LOCALAPPDATA%\print-engine\token</code></td>
+</tr>
+<tr>
+<td>403, <code>this Origin is not allowed</code></td>
+<td>Alamat aplikasi web belum didaftarkan</td>
+<td>Tambahkan <code>--allow-origin https://alamat-anda</code>, sama persis termasuk <code>https</code> dan port</td>
+</tr>
+<tr>
+<td>403, <code>is not available to network clients</code></td>
+<td>Browser mengirim path file</td>
+<td>Pakai nama template di store</td>
+</tr>
+<tr>
+<td>421, <code>unknown Host header</code></td>
+<td>Engine dipanggil dengan nama yang tidak dikenal</td>
+<td>Pakai <code>127.0.0.1</code>, atau tambahkan <code>--allow-host</code></td>
+</tr>
+<tr>
+<td>Diblokir browser</td>
+<td>Izin jaringan lokal ditolak, atau halaman tidak memakai HTTPS</td>
+<td>Izinkan akses di pengaturan situs, dan pakai HTTPS</td>
+</tr>
+</tbody></table></div>
+<p>Jangan mematikan pemeriksaan token atau Origin untuk mengatasi masalah ini. Tanpa itu, situs mana pun bisa mencetak di komputer pengguna.</p>
+<h2 id="designer">Designer <a class="anchor" href="#designer" aria-label="Link ke Designer">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gejala</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gambar kertas tidak berubah lagi</td>
+<td>Baca pesan merah di bawah; biasanya sebuah barcode salah isi atau terlalu kecil. Perbaiki element yang disebut</td>
+</tr>
+<tr>
+<td>Tabel kosong di <strong>Design</strong></td>
+<td>Normal. Baris hanya tampil di <strong>Preview</strong></td>
+</tr>
+<tr>
+<td>Tombol <strong>Add page</strong> tidak aktif</td>
+<td>Mode receipt hanya boleh satu halaman</td>
+</tr>
+<tr>
+<td><code>the image file is larger than 20 MB</code></td>
+<td>Kecilkan gambarnya dulu</td>
+</tr>
+</tbody></table></div>
+<h2 id="melaporkan-masalah">Melaporkan masalah <a class="anchor" href="#melaporkan-masalah" aria-label="Link ke Melaporkan masalah">#</a></h2>
+<p>Sertakan:</p>
+<ol>
+<li>Pesan error lengkap dan <code>status</code>, <code>message</code>, serta <code>warnings</code> dari job.</li>
+<li>Nama dan model printer, serta ukuran kertas yang terpasang.</li>
+<li>File template dan contoh data, tanpa data pelanggan asli.</li>
+<li>Hasil cetak ke Microsoft Print to PDF. Jika PDF benar tetapi kertas salah, masalahnya ada di printer atau driver.</li>
+</ol>
+<p>Jangan pernah menyertakan token HTTP.</p>
+</main>
+</div>
+</body>
+</html>

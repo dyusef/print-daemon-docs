@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Format template - Print Engine</title>
+<meta name="description" content="Isi file .pft: element, data binding, dan tabel.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/template-format.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html">Integrasi</a></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html" aria-current="page">Format template</a><ul><li><a href="#struktur">Struktur</a></li><li><a href="#dokumen">Dokumen</a></li><li><a href="#element">Element</a></li><li><a href="#data-binding">Data binding</a></li><li><a href="#tabel">Tabel</a></li></ul></li>
+<li><a href="api.html">API</a></li>
+<li><a href="troubleshooting.html">Pemecahan masalah</a></li>
+<li><a href="files.html">File contoh</a></li>
+<li><a href="download.html">Unduh</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>Format template <code>.pft</code></h1>
+<p>File <code>.pft</code> berisi JSON biasa atau paket ZIP; engine mengenalinya dari isi file. Schema: <a href="files/schemas/pft-1.0.schema.json"><code>schemas/pft-1.0.schema.json</code></a>. Contoh: <a href="files.html#examplestemplates"><code>examples/templates</code></a>.</p>
+<div class="code"><pre tabindex="0"><code>invoice.pft (ZIP)
+├── manifest.json          informasi paket
+├── template.json
+├── assets/logo.png
+└── preview/thumbnail.png  dibuat saat export</code></pre></div>
+<p>Batas: file 64 MB, isi 128 MB, 256 entri, gambar 12000 x 12000 pixel. Entri lain ditolak. Field JSON yang tidak dikenal diabaikan.</p>
+<h2 id="struktur">Struktur <a class="anchor" href="#struktur" aria-label="Link ke Struktur">#</a></h2>
+<p>Contoh lengkap dengan dua halaman yang berbeda susunan:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;format&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pft&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;metadata&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Penawaran&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Sampul dan rincian&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;document&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">210000</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">297000</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;unit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;um&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;margins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;top&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;right&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;bottom&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;left&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10000</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;pages&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;sampul&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;elements&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;judul&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;x&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;y&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">100000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">170000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">15000</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Penawaran untuk {{customer.name}}&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;font&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;family&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Arial&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">24</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;bold&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;rincian&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;elements&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;barang&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;table&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;x&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;y&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">190000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">200000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;rows&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;items&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;row_height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">7000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;header_height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">8000</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;columns&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+            <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;header&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Nama&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">140000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;{{name}}&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;header&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Jumlah&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">50000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;{{qty}}&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;align&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;right&quot;</span> <span class="hljs-punctuation">}</span>
+          <span class="hljs-punctuation">]</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;nomor&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;x&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;y&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">280000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">190000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6000</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;{{$page}} / {{$pages}}&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;align&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;center&quot;</span> <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<ul>
+<li><code>format</code> selalu <code>pft</code>, dan <code>version</code> harus 1.x. <code>metadata.name</code> menjadi nama job default; <code>description</code> opsional.</li>
+<li>Setiap isi <code>pages</code> punya <code>id</code> dan <code>elements</code> sendiri. Ukuran kertas berlaku untuk semua halaman. Halaman bisa bertambah bila tabel tidak muat, lihat <a href="#tabel">Tabel</a>.</li>
+<li><code>margins</code> berisi <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code> dalam um.</li>
+<li>Isi <code>columns</code> pada tabel: <code>header</code>, <code>width</code>, <code>value</code>, <code>align</code>. Tabel wajib punya <code>row_height</code>.</li>
+</ul>
+<h2 id="dokumen">Dokumen <a class="anchor" href="#dokumen" aria-label="Link ke Dokumen">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field <code>document</code></th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>width</code>, <code>height</code></td>
+<td>Ukuran kertas dalam um (210 mm = 210000)</td>
+</tr>
+<tr>
+<td><code>orientation</code></td>
+<td><code>portrait</code> atau <code>landscape</code>. Landscape menukar area layout menjadi <code>height</code> x <code>width</code></td>
+</tr>
+<tr>
+<td><code>margins</code></td>
+<td>Garis bantu untuk designer; element boleh berada di luarnya</td>
+</tr>
+<tr>
+<td><code>auto_height</code></td>
+<td>Mode receipt, lihat Tabel</td>
+</tr>
+</tbody></table></div>
+<h2 id="element">Element <a class="anchor" href="#element" aria-label="Link ke Element">#</a></h2>
+<p>Field umum: <code>id</code> (unik), <code>name</code>, <code>type</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code> (um), <code>rotation</code> (derajat searah jarum jam pada titik tengah), <code>visible_if</code>, <code>show_on</code>, <code>group</code>. Element dengan <code>group</code> yang sama dipilih dan dipindah bersama di designer; field ini tidak memengaruhi hasil cetak. Element digambar berurutan.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>Properti</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text</code></td>
+<td><code>value</code>, <code>font</code>, <code>color</code>, <code>align</code>, <code>vertical_align</code>, <code>wrap</code>, <code>line_height</code></td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>source</code> (<code>assets/nama</code> atau data URI), <code>fit</code>: <code>contain</code>, <code>cover</code>, <code>fill</code></td>
+</tr>
+<tr>
+<td><code>rectangle</code></td>
+<td><code>border</code>, <code>fill</code>, <code>radius</code></td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td><code>stroke</code>; dari kiri atas ke kanan bawah kotak element</td>
+</tr>
+<tr>
+<td><code>barcode</code></td>
+<td><code>format</code>: <code>code128</code>, <code>code39</code>, <code>ean13</code>, <code>ean8</code>, <code>upc_a</code>, <code>itf</code>; <code>value</code>, <code>show_text</code>, <code>font</code></td>
+</tr>
+<tr>
+<td><code>qr_code</code></td>
+<td><code>value</code>, <code>error_correction</code>: <code>L</code>, <code>M</code>, <code>Q</code>, <code>H</code></td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td><code>rows</code>, <code>columns</code>, <code>row_height</code>, <code>header_height</code>, <code>font</code>, <code>header_font</code>, <code>color</code>, <code>header_fill</code>, <code>border</code>, <code>cell_padding</code></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><code>font</code>: <code>family</code>, <code>size</code> (pt), <code>bold</code>, <code>italic</code>, <code>underline</code>. Font yang tidak terpasang menghasilkan warning.</li>
+<li><code>border</code> dan <code>stroke</code>: <code>width</code> (um), <code>color</code>, <code>style</code>: <code>solid</code>, <code>dashed</code>, <code>dotted</code>.</li>
+<li>Warna: <code>#RRGGBB</code>. Teks di luar kotak element dipotong.</li>
+</ul>
+<h2 id="data-binding">Data binding <a class="anchor" href="#data-binding" aria-label="Link ke Data binding">#</a></h2>
+<p><code>{{path}}</code> mengambil nilai dari data, misalnya <code>{{customer.name}}</code> atau <code>{{items.0.qty}}</code>. Data yang tidak ada adalah error, kecuali memakai <code>default</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>Contoh</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>default</code></td>
+<td><code>{{note | default:-}}</code></td>
+<td><code>-</code></td>
+</tr>
+<tr>
+<td><code>upper</code>, <code>lower</code></td>
+<td><code>{{name | upper}}</code></td>
+<td><code>JOHN</code></td>
+</tr>
+<tr>
+<td><code>number:locale:desimal</code></td>
+<td><code>{{price | number:id}}</code></td>
+<td><code>10.000</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>{{price | number:en:2}}</code></td>
+<td><code>10,000.00</code></td>
+</tr>
+</tbody></table></div>
+<p>Variabel: <code>{{$page}}</code>, <code>{{$pages}}</code>, dan <code>{{$index}}</code> (nomor baris tabel, mulai dari 1).</p>
+<p><code>visible_if</code>: <code>{&quot;path&quot;: &quot;invoice.paid&quot;, &quot;op&quot;: &quot;eq&quot;, &quot;value&quot;: true}</code>. Operator: <code>truthy</code> (default), <code>falsy</code>, <code>eq</code>, <code>ne</code>, <code>gt</code>, <code>lt</code>.</p>
+<h2 id="tabel">Tabel <a class="anchor" href="#tabel" aria-label="Link ke Tabel">#</a></h2>
+<p><code>rows</code> adalah path ke list. Kolom mencari nilai di baris dahulu, lalu di data utama. Isi sel satu baris dan dipotong bila terlalu panjang.</p>
+<ul>
+<li><strong>Dokumen biasa:</strong> <code>height</code> adalah ruang tabel per halaman. Baris yang tidak muat dilanjutkan di halaman baru dengan element lain yang sama. Gunakan <code>show_on: &quot;last&quot;</code> untuk total atau <code>&quot;first&quot;</code> untuk kop.</li>
+<li><strong><code>auto_height</code>:</strong> tinggi tabel mengikuti jumlah baris, element di bawahnya ikut bergeser, dan panjang kertas menyesuaikan. Hanya untuk template satu halaman. Windows membatasi kertas custom sampai 3276 mm.</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

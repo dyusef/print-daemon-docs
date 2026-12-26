@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API - Print Engine</title>
+<meta name="description" content="Semua method, parameter, status job, dan error.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-index.id.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Langsung ke isi</a>
+<header class="top">
+<a class="brand" href="index.html" data-language="id">Print Engine</a>
+<div class="search"><input id="search" type="search" placeholder="Cari di dokumentasi" aria-label="Cari di dokumentasi" autocomplete="off"><div id="results" hidden></div></div>
+<a class="language" href="en/api.html" lang="en" hreflang="en" data-language="en">English</a>
+</header>
+<div class="columns">
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html">Integrasi</a></li>
+<li><a href="designer-guide.html">Designer</a></li>
+<li><a href="template-format.html">Format template</a></li>
+<li><a href="api.html" aria-current="page">API</a><ul><li><a href="#stdio-json-rpc-20">STDIO (JSON-RPC 2.0)</a></li><li><a href="#method">Method</a></li><li><a href="#job">Job</a></li><li><a href="#error">Error</a></li><li><a href="#http">HTTP</a></li></ul></li>
+<li><a href="troubleshooting.html">Pemecahan masalah</a></li>
+<li><a href="files.html">File contoh</a></li>
+<li><a href="download.html">Unduh</a></li></ul></nav></details>
+<main id="content" class="doc"><h1>API</h1>
+<p>STDIO dan HTTP memanggil service yang sama. Parameter yang tidak dikenal ditolak supaya salah ketik langsung terlihat.</p>
+<h2 id="stdio-json-rpc-20">STDIO (JSON-RPC 2.0) <a class="anchor" href="#stdio-json-rpc-20" aria-label="Link ke STDIO (JSON-RPC 2.0)">#</a></h2>
+<p>Jalankan <code>print-engine.exe --stdio</code>.</p>
+<ul>
+<li>Satu pesan JSON per baris, UTF-8, maksimum 64 MB. Batch tidak didukung; <code>params</code> berupa object.</li>
+<li>STDOUT hanya berisi protokol. Baca STDERR agar buffer-nya tidak penuh.</li>
+<li><code>--restricted</code> menolak path file, sama seperti HTTP. Pakai bila host meneruskan permintaan dari website.</li>
+<li>Saat STDIN ditutup, engine menutup window preview, menyelesaikan antrean lalu keluar.</li>
+</ul>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;jsonrpc&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2.0&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;method&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;preview.render&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;params&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;template&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;invoice.pft&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;customer&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;John Doe&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;page&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;dpi&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">150</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;format&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;png&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;jsonrpc&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2.0&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;result&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;success&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;image_path&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;C:\\...\\preview-1234-001.png&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1240</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1754</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;page&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;page_count&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;warnings&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="method">Method <a class="anchor" href="#method" aria-label="Link ke Method">#</a></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Parameter</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>engine.info</code></td>
+<td>-</td>
+<td>versi dan daftar method</td>
+</tr>
+<tr>
+<td><code>printer.list</code></td>
+<td>-</td>
+<td><code>printers[]</code></td>
+</tr>
+<tr>
+<td><code>printer.getCapabilities</code></td>
+<td><code>printer</code></td>
+<td>DPI, area cetak, daftar kertas (um)</td>
+</tr>
+<tr>
+<td><code>template.list</code></td>
+<td>-</td>
+<td><code>templates[]</code> di store</td>
+</tr>
+<tr>
+<td><code>template.create</code></td>
+<td><code>name</code>, <code>preset</code> atau <code>width</code>/<code>height</code></td>
+<td><code>template</code></td>
+</tr>
+<tr>
+<td><code>template.load</code></td>
+<td><code>template</code></td>
+<td><code>template</code>, <code>assets</code> (base64)</td>
+</tr>
+<tr>
+<td><code>template.save</code></td>
+<td><code>template</code>, <code>assets</code>, <code>path</code> atau <code>name</code>, <code>overwrite</code></td>
+<td><code>path</code> atau <code>name</code></td>
+</tr>
+<tr>
+<td><code>template.export</code></td>
+<td><code>template</code>, <code>assets</code>, <code>path</code></td>
+<td>file ZIP, atau <code>package_base64</code> tanpa <code>path</code></td>
+</tr>
+<tr>
+<td><code>template.import</code></td>
+<td><code>path</code> atau <code>package_base64</code>, <code>name</code>, <code>overwrite</code></td>
+<td><code>name</code>, <code>template</code></td>
+</tr>
+<tr>
+<td><code>template.validate</code></td>
+<td><code>template</code>, <code>assets</code></td>
+<td><code>valid</code>, <code>issues[]</code></td>
+</tr>
+<tr>
+<td><code>preview.render</code></td>
+<td><code>template</code>, <code>assets</code>, <code>data</code>, <code>page</code>, <code>dpi</code>, <code>output</code>, <code>allow_missing</code></td>
+<td><code>image_path</code> atau <code>image_base64</code></td>
+</tr>
+<tr>
+<td><code>print.submit</code></td>
+<td><code>template</code>, <code>assets</code>, <code>data</code> atau <code>datasets</code>; atau <code>documents</code>, <code>printer</code>, <code>copies</code>, <code>job_name</code>, <code>output_file</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td><code>print.preview</code></td>
+<td><code>template</code>, <code>assets</code>, <code>data</code> atau <code>datasets</code>; atau <code>documents</code>, <code>printer</code>, <code>copies</code>, <code>job_name</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td><code>print.status</code></td>
+<td><code>job_id</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td><code>print.list</code></td>
+<td>-</td>
+<td><code>jobs[]</code></td>
+</tr>
+<tr>
+<td><code>print.cancel</code></td>
+<td><code>job_id</code></td>
+<td>job</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><code>template</code>: path file (STDIO saja), nama di store, atau object template. <code>assets</code> (<code>{&quot;logo.png&quot;: &quot;&lt;base64&gt;&quot;}</code>) hanya untuk object template.</li>
+<li>Preset: <code>a4</code>, <code>a5</code>, <code>letter</code>, <code>receipt80</code>, <code>receipt76</code>, <code>receipt58</code>, <code>label</code>.</li>
+<li><code>output</code>: <code>file</code> (default STDIO) atau <code>base64</code> (default dan satu-satunya untuk HTTP). File preview lebih tua dari satu hari dihapus saat engine dimulai.</li>
+<li><code>allow_missing</code>: tampilkan placeholder yang belum punya data. Untuk designer.</li>
+<li><code>printer</code> kosong berarti printer default Windows.</li>
+<li><code>datasets</code> mengisi satu template dengan banyak data dalam satu job, misalnya label: <code>{&quot;template&quot;: &quot;label&quot;, &quot;datasets&quot;: [{...}, {...}]}</code>. Template dan <code>assets</code> cukup dikirim sekali. Maksimum 5.000 halaman per job. Jika satu data salah, tidak ada yang dicetak, dan pesan error menyebut <code>datasets[n]</code> (mulai dari 0). <code>{{$page}}</code> dan <code>{{$pages}}</code> dihitung per data. Template dengan <code>auto_height</code> hanya bisa bila panjang semua hasilnya sama.</li>
+<li><code>documents</code> menggabungkan beberapa template menjadi satu job dan satu preview, sesuai urutan: <code>[{&quot;template&quot;: &quot;invoice&quot;, &quot;data&quot;: {...}}, {&quot;template&quot;: &quot;surat-jalan&quot;, &quot;data&quot;: {...}}]</code>, maksimum 100. Setiap isi memiliki <code>template</code>, <code>data</code>, dan <code>assets</code> sendiri. Ukuran dan orientasi kertas harus sama. Jika satu dokumen salah, tidak ada yang dicetak, dan pesan error menyebut <code>documents[n]</code> (mulai dari 0). <code>{{$page}}</code> dan <code>{{$pages}}</code> dihitung per template. Nama job default diambil dari template pertama.</li>
+<li><code>print.submit</code> mencetak langsung tanpa dialog. <code>print.preview</code> membuka window berisi halaman, pilihan printer, dan jumlah salinan; <code>printer</code> dan <code>copies</code> hanya pilihan awal. Method ini langsung kembali, dan job baru dicetak setelah pengguna menekan Print. Maksimum lima window terbuka bersamaan (<code>printer_unavailable</code>). Window muncul di komputer yang menjalankan engine dan memerlukan desktop pengguna, jadi tidak bisa dari Windows service.</li>
+<li><code>output_file</code> wajib untuk <code>print.submit</code> ke printer dengan <code>prints_to_file: true</code>, misalnya Microsoft Print to PDF.</li>
+</ul>
+<p>Template store: <code>%LOCALAPPDATA%\print-engine\templates</code>, atau <code>--templates DIR</code>.</p>
+<h2 id="job">Job <a class="anchor" href="#job" aria-label="Link ke Job">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;job_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;job-1&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;job_name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Invoice&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;printer&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;EPSON&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;printing&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;pages_done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;pages_total&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">3</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;spool_job_id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">12</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;warnings&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;created_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1798200000000</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Dari <code>print.preview</code>, job dimulai dengan <code>previewing</code>, lalu <code>queued</code> setelah pengguna menekan Print atau <code>cancelled</code> jika window ditutup. <code>print.cancel</code> juga menutup window.</p>
+<p><code>queued</code> -&gt; <code>printing</code> -&gt; <code>spooled</code> -&gt; <code>completed</code>, atau berakhir di <code>failed</code> / <code>cancelled</code>. <code>message</code> berisi error atau masalah dari spooler, misalnya kertas habis. Nomor job dimulai lagi dari 1 setiap engine dijalankan.</p>
+<p>Notifikasi tanpa <code>id</code>: <code>print.progress</code> pada setiap perubahan dan <code>print.completed</code> tepat sekali saat job berakhir, apa pun status akhirnya. Notifikasi pertama bisa tiba sebelum respons <code>print.submit</code>.</p>
+<h2 id="error">Error <a class="anchor" href="#error" aria-label="Link ke Error">#</a></h2>
+<p><code>{&quot;code&quot;:-32003,&quot;message&quot;:&quot;...&quot;,&quot;data&quot;:{&quot;kind&quot;:&quot;data_invalid&quot;}}</code></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>Code</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>method_not_found</code></td>
+<td>-32601</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>invalid_params</code></td>
+<td>-32602</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>-32603</td>
+<td>500</td>
+</tr>
+<tr>
+<td><code>template_invalid</code> (dengan <code>issues</code>)</td>
+<td>-32001</td>
+<td>422</td>
+</tr>
+<tr>
+<td><code>template_not_found</code></td>
+<td>-32002</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>data_invalid</code></td>
+<td>-32003</td>
+<td>422</td>
+</tr>
+<tr>
+<td><code>printer_not_found</code></td>
+<td>-32004</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>printer_unavailable</code></td>
+<td>-32005</td>
+<td>503</td>
+</tr>
+<tr>
+<td><code>job_not_found</code></td>
+<td>-32006</td>
+<td>404</td>
+</tr>
+<tr>
+<td><code>print_failed</code></td>
+<td>-32007</td>
+<td>500</td>
+</tr>
+<tr>
+<td><code>forbidden</code></td>
+<td>-32008</td>
+<td>403</td>
+</tr>
+<tr>
+<td><code>already_exists</code></td>
+<td>-32009</td>
+<td>409</td>
+</tr>
+</tbody></table></div>
+<h2 id="http">HTTP <a class="anchor" href="#http" aria-label="Link ke HTTP">#</a></h2>
+<div class="code"><pre tabindex="0"><code>print-engine.exe --http --host 127.0.0.1 --port 48120 --allow-origin https://app.example.com</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Route di <code>/api/v1</code></th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /info</code></td>
+<td><code>engine.info</code></td>
+</tr>
+<tr>
+<td><code>GET /printers</code></td>
+<td><code>printer.list</code></td>
+</tr>
+<tr>
+<td><code>GET /printers/{name}/capabilities</code></td>
+<td><code>printer.getCapabilities</code></td>
+</tr>
+<tr>
+<td><code>GET /templates</code>, <code>GET /templates/{name}</code></td>
+<td><code>template.list</code>, <code>template.load</code></td>
+</tr>
+<tr>
+<td><code>POST /templates/import</code>, <code>POST /templates/validate</code></td>
+<td><code>template.import</code>, <code>template.validate</code></td>
+</tr>
+<tr>
+<td><code>POST /preview</code></td>
+<td><code>preview.render</code>; <code>Accept: image/png</code> mengembalikan gambarnya</td>
+</tr>
+<tr>
+<td><code>POST /print</code></td>
+<td><code>print.submit</code></td>
+</tr>
+<tr>
+<td><code>POST /print/preview</code></td>
+<td><code>print.preview</code></td>
+</tr>
+<tr>
+<td><code>GET /jobs</code>, <code>GET /jobs/{id}</code>, <code>DELETE /jobs/{id}</code></td>
+<td><code>print.list</code>, <code>print.status</code>, <code>print.cancel</code></td>
+</tr>
+<tr>
+<td><code>GET /events</code></td>
+<td>SSE <code>print.progress</code> dan <code>print.completed</code></td>
+</tr>
+<tr>
+<td><code>POST /rpc</code></td>
+<td>JSON-RPC untuk method lainnya</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Setiap request memerlukan <code>Authorization: Bearer &lt;token&gt;</code>. Token dibuat otomatis di <code>%LOCALAPPDATA%\print-engine\token</code>; ganti dengan <code>--token-file</code> atau environment variable <code>PRINT_DAEMON_TOKEN</code>.</li>
+<li><code>EventSource</code> tidak bisa mengirim header. Gunakan <code>fetch</code> streaming seperti di <code>examples/browser/print-engine.js</code>.</li>
+<li>Origin aplikasi web harus didaftarkan dengan <code>--allow-origin</code> (dapat diulang).</li>
+<li>Browser dapat meminta izin akses jaringan lokal kepada pengguna, dan umumnya mengharuskan halaman pemanggil memakai HTTPS.</li>
+</ul>
+<p>Akses LAN:</p>
+<div class="code"><pre tabindex="0"><code>print-engine.exe --http --host 0.0.0.0 --allow-lan --allow-host 192.168.1.5 --allow-origin https://app.example.com</code></pre></div>
+<p><code>--stdio</code> dan <code>--http</code> dapat dipakai bersamaan; engine berhenti ketika STDIN ditutup.</p>
+</main>
+</div>
+</body>
+</html>
