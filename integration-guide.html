@@ -77,12 +77,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="desktop-cetak-pertama">Desktop: cetak pertama <a class="anchor" href="#desktop-cetak-pertama" aria-label="Link ke Desktop: cetak pertama">#</a></h2>
-<p>Contoh ini mencetak ke PDF supaya aman dicoba. Jalankan dari root repo setelah membangun program.</p>
+<p>Contoh ini mencetak ke PDF supaya aman dicoba. Ekstrak ZIP Print Engine, simpan kode ini sebagai <code>coba.js</code> di folder yang berisi <code>print-engine.exe</code>, lalu jalankan <code>node coba.js</code> dari folder itu.</p>
 <div class="code"><pre tabindex="0"><code><span class="hljs-keyword">const</span> { readFileSync } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:fs&quot;</span>);
 <span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:path&quot;</span>);
-<span class="hljs-keyword">const</span> { <span class="hljs-title class_">PrintEngine</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./examples/electron/print-engine.js&quot;</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">PrintEngine</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./electron/print-engine.js&quot;</span>);
 
-<span class="hljs-keyword">const</span> engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintEngine</span>(<span class="hljs-string">&quot;target/release/print-engine.exe&quot;</span>);
+<span class="hljs-keyword">const</span> engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintEngine</span>(path.<span class="hljs-title function_">resolve</span>(<span class="hljs-string">&quot;print-engine.exe&quot;</span>));
 engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;log&quot;</span>, <span class="hljs-function">(<span class="hljs-params">text</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(text));
 engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;print.completed&quot;</span>, <span class="hljs-function">(<span class="hljs-params">job</span>) =&gt;</span> {
   <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(job.<span class="hljs-property">job_id</span>, job.<span class="hljs-property">status</span>, job.<span class="hljs-property">message</span> ?? <span class="hljs-string">&quot;&quot;</span>);
@@ -91,8 +91,8 @@ engine.<span class="hljs-title function_">on</span>(<span class="hljs-string">&q
 
 engine
   .<span class="hljs-title function_">call</span>(<span class="hljs-string">&quot;print.submit&quot;</span>, {
-    <span class="hljs-attr">template</span>: <span class="hljs-string">&quot;examples/templates/invoice.json&quot;</span>,
-    <span class="hljs-attr">data</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-string">&quot;examples/data/invoice.json&quot;</span>, <span class="hljs-string">&quot;utf8&quot;</span>)),
+    <span class="hljs-attr">template</span>: path.<span class="hljs-title function_">resolve</span>(<span class="hljs-string">&quot;templates/invoice.pft&quot;</span>),
+    <span class="hljs-attr">data</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-string">&quot;contoh-data/invoice.json&quot;</span>, <span class="hljs-string">&quot;utf8&quot;</span>)),
     <span class="hljs-attr">printer</span>: <span class="hljs-string">&quot;Microsoft Print to PDF&quot;</span>,
     <span class="hljs-attr">output_file</span>: path.<span class="hljs-title function_">resolve</span>(<span class="hljs-string">&quot;invoice.pdf&quot;</span>),
   })
