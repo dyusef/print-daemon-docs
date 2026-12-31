@@ -19,7 +19,7 @@
 <a class="language" href="../integration-guide.html" lang="id" hreflang="id" data-language="id">Bahasa Indonesia</a>
 </header>
 <div class="columns">
-<details class="nav" open><summary>Contents</summary><nav aria-label="Documentation"><ul><li><a href="integration-guide.html" aria-current="page">Integration</a><ul><li><a href="#choose-a-transport">Choose a transport</a></li><li><a href="#desktop-first-print">Desktop: first print</a></li><li><a href="#shipping-the-engine-with-your-application">Shipping the engine with your application</a></li><li><a href="#a-website-inside-electron">A website inside Electron</a></li><li><a href="#browser-setup">Browser: setup</a></li><li><a href="#browser-printing">Browser: printing</a></li><li><a href="#preview-window">Preview window</a></li><li><a href="#templates-without-files">Templates without files</a></li><li><a href="#many-labels-in-one-job">Many labels in one job</a></li><li><a href="#several-templates-in-one-job">Several templates in one job</a></li><li><a href="#following-the-job-status">Following the job status</a></li><li><a href="#handling-errors">Handling errors</a></li></ul></li>
+<details class="nav" open><summary>Contents</summary><nav aria-label="Documentation"><ul><li><a href="integration-guide.html" aria-current="page">Integration</a><ul><li><a href="#choose-a-transport">Choose a transport</a></li><li><a href="#desktop-first-print">Desktop: first print</a></li><li><a href="#shipping-the-engine-with-your-application">Shipping the engine with your application</a></li><li><a href="#the-template-folder-and-print-engineini">The template folder and print-engine.ini</a></li><li><a href="#a-website-inside-electron">A website inside Electron</a></li><li><a href="#browser-setup">Browser: setup</a></li><li><a href="#browser-printing">Browser: printing</a></li><li><a href="#preview-window">Preview window</a></li><li><a href="#templates-without-files">Templates without files</a></li><li><a href="#many-labels-in-one-job">Many labels in one job</a></li><li><a href="#several-templates-in-one-job">Several templates in one job</a></li><li><a href="#following-the-job-status">Following the job status</a></li><li><a href="#handling-errors">Handling errors</a></li></ul></li>
 <li><a href="designer-guide.html">Designer</a></li>
 <li><a href="template-format.html">Template format</a></li>
 <li><a href="api.html">API</a></li>
@@ -163,6 +163,42 @@ engine
 <li>The designer needs WebView2. The engine does not.</li>
 <li>The designer has no access control yet. Anyone who has the file can open it.</li>
 </ul>
+<h2 id="the-template-folder-and-print-engineini">The template folder and print-engine.ini <a class="anchor" href="#the-template-folder-and-print-engineini" aria-label="Link to The template folder and print-engine.ini">#</a></h2>
+<p>There are three ways to call a template:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>template</code> contains</th>
+<th>Taken from</th>
+<th>Works over</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;C:\\...\\invoice.pft&quot;</code></td>
+<td>The file at that path</td>
+<td>STDIO without <code>--restricted</code></td>
+</tr>
+<tr>
+<td><code>&quot;invoice&quot;</code></td>
+<td><code>invoice.pft</code> in the template folder</td>
+<td>STDIO and HTTP</td>
+</tr>
+<tr>
+<td><code>{ &quot;format&quot;: &quot;pft&quot;, ... }</code></td>
+<td><a href="#templates-without-files">The request itself</a></td>
+<td>STDIO and HTTP</td>
+</tr>
+</tbody></table></div>
+<p>The template folder for the second way can be set in <code>print-engine.ini</code>, next to <code>print-engine.exe</code>:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-section">[paths]</span>
+<span class="hljs-attr">templates</span> = D:\Print\Templates</code></pre></div>
+<ul>
+<li>Use a full path, a network folder (<code>\\server\share\templates</code>), or a variable such as <code>%APPDATA%\YourApp\templates</code>. A relative path starts from the folder of the <code>.ini</code> file.</li>
+<li>The order is: <code>--templates</code> from the application, then <code>print-engine.ini</code>, then <code>%LOCALAPPDATA%\print-engine\templates</code>.</li>
+<li>The <code>print-engine.ini</code> in the ZIP uses the <code>templates</code> folder next to the program. Keep your own <code>.ini</code> file when you replace the program with a new version.</li>
+<li>Restart the engine after changing this file. The folder in use is written to STDERR when the engine starts.</li>
+<li>A mistake in this file stops the engine with a message that names the line.</li>
+</ul>
 <h2 id="a-website-inside-electron">A website inside Electron <a class="anchor" href="#a-website-inside-electron" aria-label="Link to A website inside Electron">#</a></h2>
 <p>When Electron only wraps a website, requests travel like this: website -&gt; IPC -&gt; main process -&gt; STDIO -&gt; engine. Copy three files from <a href="files.html#exampleselectron"><code>examples/electron</code></a>: <code>print-engine.js</code>, <code>print-bridge.js</code> (main process), and <code>preload.js</code>.</p>
 <div class="code"><pre tabindex="0"><code><span class="hljs-comment">// main process</span>
@@ -175,7 +211,7 @@ engine
   <span class="hljs-variable language_">window</span>,
   <span class="hljs-attr">origin</span>: <span class="hljs-string">&quot;https://app.example.com&quot;</span>, <span class="hljs-comment">// the address of your website</span>
   <span class="hljs-attr">executable</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-engine.exe&quot;</span>),
-  <span class="hljs-attr">templates</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>),
+  <span class="hljs-attr">templates</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>), <span class="hljs-comment">// leave out to use print-engine.ini</span>
 });
 app.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;will-quit&quot;</span>, <span class="hljs-function">() =&gt;</span> printing.<span class="hljs-title function_">close</span>());</code></pre></div>
 <div class="code"><pre tabindex="0"><code><span class="hljs-comment">// website</span>
@@ -203,7 +239,7 @@ app.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot
 <div class="code"><pre tabindex="0"><code>$token = Get-Content &quot;$env:LOCALAPPDATA\print-engine\token&quot;
 Invoke-RestMethod http://127.0.0.1:48120/api/v1/info -Headers @{ Authorization = &quot;Bearer $token&quot; }</code></pre></div>
 </li>
-<li><p>Save templates in <code>%LOCALAPPDATA%\print-engine\templates</code>, for example <code>invoice.pft</code>, or send <a href="#templates-without-files">templates without files</a>. A browser may not send file paths.</p>
+<li><p>Save templates in the <a href="#the-template-folder-and-print-engineini">template folder</a>, for example <code>invoice.pft</code>, or send <a href="#templates-without-files">templates without files</a>. A browser may not send file paths.</p>
 </li>
 </ol>
 <p><strong>The token is a secret.</strong> Anyone who has it can print on that computer from an allowed page. Do not put it in public JavaScript or in a repository. Every computer has its own token, so choose one of these:</p>

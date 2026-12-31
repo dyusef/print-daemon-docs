@@ -6,6 +6,7 @@
 //     window,
 //     origin: "https://app.example.com", // the only site that may print
 //     executable: path.join(folder, "print-engine.exe"),
+//     // Optional. Without it, print-engine.ini decides:
 //     templates: path.join(folder, "templates"),
 //   });
 //   app.on("will-quit", () => printing.close());
@@ -29,7 +30,8 @@ function registerPrinting({ window, origin, executable, templates }) {
   function running() {
     if (engine) return engine;
     // --restricted refuses file paths, because the requests come from a website.
-    const started = new PrintEngine(executable, ["--restricted", "--templates", templates]);
+    const args = templates ? ["--restricted", "--templates", templates] : ["--restricted"];
+    const started = new PrintEngine(executable, args);
     const stopped = () => {
       if (engine === started) engine = null;
     };

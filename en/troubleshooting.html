@@ -120,7 +120,12 @@
 <tr>
 <td><code>template &quot;...&quot; was not found</code></td>
 <td>The template is not in the store folder</td>
-<td>Copy the <code>.pft</code> file to <code>%LOCALAPPDATA%\print-engine\templates</code></td>
+<td>Check the folder that the engine writes to STDERR when it starts (<code>Templates: ...</code>), then copy the <code>.pft</code> file there or change <a href="integration-guide.html#the-template-folder-and-print-engineini"><code>print-engine.ini</code></a></td>
+</tr>
+<tr>
+<td>The engine stops at once, <code>print-engine.ini: line ...</code></td>
+<td>There is a mistake in the <code>.ini</code> file</td>
+<td>Correct the line it names</td>
 </tr>
 </tbody></table></div>
 <h2 id="printers">Printers <a class="anchor" href="#printers" aria-label="Link to Printers">#</a></h2>

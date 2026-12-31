@@ -19,7 +19,7 @@
 <a class="language" href="en/integration-guide.html" lang="en" hreflang="en" data-language="en">English</a>
 </header>
 <div class="columns">
-<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html" aria-current="page">Integrasi</a><ul><li><a href="#pilih-cara">Pilih cara</a></li><li><a href="#desktop-cetak-pertama">Desktop: cetak pertama</a></li><li><a href="#menyertakan-engine-di-aplikasi-anda">Menyertakan engine di aplikasi Anda</a></li><li><a href="#website-di-dalam-electron">Website di dalam Electron</a></li><li><a href="#browser-persiapan">Browser: persiapan</a></li><li><a href="#browser-mencetak">Browser: mencetak</a></li><li><a href="#window-preview">Window preview</a></li><li><a href="#template-tanpa-file">Template tanpa file</a></li><li><a href="#banyak-label-dalam-satu-job">Banyak label dalam satu job</a></li><li><a href="#beberapa-template-dalam-satu-job">Beberapa template dalam satu job</a></li><li><a href="#mengikuti-status-job">Mengikuti status job</a></li><li><a href="#menangani-error">Menangani error</a></li></ul></li>
+<details class="nav" open><summary>Daftar isi</summary><nav aria-label="Dokumentasi"><ul><li><a href="integration-guide.html" aria-current="page">Integrasi</a><ul><li><a href="#pilih-cara">Pilih cara</a></li><li><a href="#desktop-cetak-pertama">Desktop: cetak pertama</a></li><li><a href="#menyertakan-engine-di-aplikasi-anda">Menyertakan engine di aplikasi Anda</a></li><li><a href="#folder-template-dan-print-engineini">Folder template dan print-engine.ini</a></li><li><a href="#website-di-dalam-electron">Website di dalam Electron</a></li><li><a href="#browser-persiapan">Browser: persiapan</a></li><li><a href="#browser-mencetak">Browser: mencetak</a></li><li><a href="#window-preview">Window preview</a></li><li><a href="#template-tanpa-file">Template tanpa file</a></li><li><a href="#banyak-label-dalam-satu-job">Banyak label dalam satu job</a></li><li><a href="#beberapa-template-dalam-satu-job">Beberapa template dalam satu job</a></li><li><a href="#mengikuti-status-job">Mengikuti status job</a></li><li><a href="#menangani-error">Menangani error</a></li></ul></li>
 <li><a href="designer-guide.html">Designer</a></li>
 <li><a href="template-format.html">Format template</a></li>
 <li><a href="api.html">API</a></li>
@@ -163,6 +163,42 @@ engine
 <li>Designer memerlukan WebView2. Engine tidak.</li>
 <li>Designer belum punya pembatasan akses. Siapa pun yang punya filenya bisa membukanya.</li>
 </ul>
+<h2 id="folder-template-dan-print-engineini">Folder template dan print-engine.ini <a class="anchor" href="#folder-template-dan-print-engineini" aria-label="Link ke Folder template dan print-engine.ini">#</a></h2>
+<p>Ada tiga cara memanggil template:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Isi <code>template</code></th>
+<th>Sumbernya</th>
+<th>Bisa dari</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;C:\\...\\invoice.pft&quot;</code></td>
+<td>File di path itu</td>
+<td>STDIO tanpa <code>--restricted</code></td>
+</tr>
+<tr>
+<td><code>&quot;invoice&quot;</code></td>
+<td><code>invoice.pft</code> di folder template</td>
+<td>STDIO dan HTTP</td>
+</tr>
+<tr>
+<td><code>{ &quot;format&quot;: &quot;pft&quot;, ... }</code></td>
+<td><a href="#template-tanpa-file">Isi request itu sendiri</a></td>
+<td>STDIO dan HTTP</td>
+</tr>
+</tbody></table></div>
+<p>Folder template untuk cara kedua bisa diatur di <code>print-engine.ini</code>, di samping <code>print-engine.exe</code>:</p>
+<div class="code"><pre tabindex="0"><code><span class="hljs-section">[paths]</span>
+<span class="hljs-attr">templates</span> = D:\Print\Templates</code></pre></div>
+<ul>
+<li>Path boleh lengkap, folder jaringan (<code>\\server\share\templates</code>), atau memakai variabel seperti <code>%APPDATA%\AplikasiAnda\templates</code>. Path relatif dihitung dari folder file <code>.ini</code>.</li>
+<li>Urutannya: <code>--templates</code> dari aplikasi, lalu <code>print-engine.ini</code>, lalu <code>%LOCALAPPDATA%\print-engine\templates</code>.</li>
+<li><code>print-engine.ini</code> di dalam ZIP memakai folder <code>templates</code> di samping program. Simpan file <code>.ini</code> Anda saat mengganti program dengan versi baru.</li>
+<li>Setelah mengubah file ini, jalankan ulang engine. Folder yang dipakai ditulis di STDERR saat engine dimulai.</li>
+<li>Kesalahan di file ini membuat engine berhenti dengan pesan yang menyebut nomor barisnya.</li>
+</ul>
 <h2 id="website-di-dalam-electron">Website di dalam Electron <a class="anchor" href="#website-di-dalam-electron" aria-label="Link ke Website di dalam Electron">#</a></h2>
 <p>Bila Electron hanya membungkus website, alurnya: website -&gt; IPC -&gt; main process -&gt; STDIO -&gt; engine. Salin tiga file dari <a href="files.html#exampleselectron"><code>examples/electron</code></a>: <code>print-engine.js</code>, <code>print-bridge.js</code> (main process), dan <code>preload.js</code>.</p>
 <div class="code"><pre tabindex="0"><code><span class="hljs-comment">// main process</span>
@@ -175,7 +211,7 @@ engine
   <span class="hljs-variable language_">window</span>,
   <span class="hljs-attr">origin</span>: <span class="hljs-string">&quot;https://app.example.com&quot;</span>, <span class="hljs-comment">// alamat website Anda</span>
   <span class="hljs-attr">executable</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;print-engine.exe&quot;</span>),
-  <span class="hljs-attr">templates</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>),
+  <span class="hljs-attr">templates</span>: path.<span class="hljs-title function_">join</span>(folder, <span class="hljs-string">&quot;templates&quot;</span>), <span class="hljs-comment">// hapus bila memakai print-engine.ini</span>
 });
 app.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;will-quit&quot;</span>, <span class="hljs-function">() =&gt;</span> printing.<span class="hljs-title function_">close</span>());</code></pre></div>
 <div class="code"><pre tabindex="0"><code><span class="hljs-comment">// website</span>
@@ -203,7 +239,7 @@ app.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot
 <div class="code"><pre tabindex="0"><code>$token = Get-Content &quot;$env:LOCALAPPDATA\print-engine\token&quot;
 Invoke-RestMethod http://127.0.0.1:48120/api/v1/info -Headers @{ Authorization = &quot;Bearer $token&quot; }</code></pre></div>
 </li>
-<li><p>Simpan template di <code>%LOCALAPPDATA%\print-engine\templates</code>, misalnya <code>invoice.pft</code>, atau kirim <a href="#template-tanpa-file">template tanpa file</a>. Browser tidak boleh mengirim path file.</p>
+<li><p>Simpan template di <a href="#folder-template-dan-print-engineini">folder template</a>, misalnya <code>invoice.pft</code>, atau kirim <a href="#template-tanpa-file">template tanpa file</a>. Browser tidak boleh mengirim path file.</p>
 </li>
 </ol>
 <p><strong>Token adalah rahasia.</strong> Siapa pun yang memilikinya bisa mencetak di komputer itu dari halaman yang diizinkan. Jangan menulisnya di kode JavaScript publik atau di repository. Setiap komputer punya token sendiri, jadi pilih salah satu:</p>
